@@ -1,0 +1,89 @@
+{
+  "label": "Donna self-evolving loop — one clinic day",
+  "date": "2026-07-24",
+  "metric": "doctorEditCount = number of doctor edits to the AI-drafted SOAP note before sign-off; triageCorrect = deterministic acuity level accepted without provider override",
+  "points": [
+    {
+      "callNumber": 1,
+      "doctorEditCount": 8,
+      "triageCorrect": false,
+      "note": "Baseline. Assessment over-hedged and speculated a differential; doctor rewrote framing. Triage under-called (ESI 4 → provider: 3)."
+    },
+    {
+      "callNumber": 2,
+      "doctorEditCount": 7,
+      "triageCorrect": true,
+      "note": "Subjective too verbose; med reconciliation missed omeprazole mentioned mid-transcript. Both deltas captured as labels."
+    },
+    {
+      "callNumber": 3,
+      "doctorEditCount": 7,
+      "triageCorrect": false,
+      "note": "NER slip: '10 days' extracted as '10 weeks' — over-called acuity. Correction labeled for Pioneer retrain queue."
+    },
+    {
+      "callNumber": 4,
+      "doctorEditCount": 5,
+      "triageCorrect": true,
+      "note": "First clinical-lesson retrieval fires: 'never speculate beyond stated symptoms' injected into scribe prompt. Assessment accepted nearly clean."
+    },
+    {
+      "callNumber": 5,
+      "doctorEditCount": 6,
+      "triageCorrect": false,
+      "note": "Wobble: unfamiliar post-op symptom cluster with no matching lesson yet; plan section restructured by provider, acuity over-called (ESI 4 → 5)."
+    },
+    {
+      "callNumber": 6,
+      "doctorEditCount": 4,
+      "triageCorrect": true,
+      "note": "Pioneer auto-promotes retrained NER checkpoint on the morning's corrections; duration and med extraction now clean."
+    },
+    {
+      "callNumber": 7,
+      "doctorEditCount": 3,
+      "triageCorrect": true,
+      "note": "GERD-vs-cardiac documentation lesson retrieved; red-flag negatives now phrased the way Dr. Osei words them."
+    },
+    {
+      "callNumber": 8,
+      "doctorEditCount": 4,
+      "triageCorrect": true,
+      "note": "Minor wobble: provider reordered the plan; delta distilled into a formatting lesson (plan: safety-net advice last)."
+    },
+    {
+      "callNumber": 9,
+      "doctorEditCount": 2,
+      "triageCorrect": true,
+      "note": "Second checkpoint promotion. Subjective accepted verbatim for the first time today."
+    },
+    {
+      "callNumber": 10,
+      "doctorEditCount": 2,
+      "triageCorrect": true,
+      "note": "Lesson RAG hit on 4 of last 5 similar clusters; ICD-10 suggestions accepted without replacement."
+    },
+    {
+      "callNumber": 11,
+      "doctorEditCount": 1,
+      "triageCorrect": true,
+      "note": "Single one-word tweak to the assessment; triage accepted on first pass."
+    },
+    {
+      "callNumber": 12,
+      "doctorEditCount": 1,
+      "triageCorrect": true,
+      "note": "Same symptom cluster as call #1 — drafted right the first time. One edit versus eight. This is the curve on stage."
+    }
+  ],
+  "summary": {
+    "avgEditsFirstThreeCalls": 7.3,
+    "avgEditsLastThreeCalls": 1.3,
+    "editReductionPercent": 82,
+    "triageAcceptedFirstSix": "3/6",
+    "triageAcceptedLastSix": "6/6",
+    "checkpointPromotions": 2,
+    "lessonsStored": 9,
+    "headline": "Call #1 needed 8 doctor edits. Call #12 needed 1. Same clinic, same day."
+  }
+}

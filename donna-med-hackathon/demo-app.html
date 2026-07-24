@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donna — for medicine · Live Demo</title>
+<style>
+  :root{
+    --bg:#0a0f1a; --bg2:#0e1524; --panel:#121a2b; --panel2:#0f1626; --line:#22304a;
+    --ink:#e7eef8; --ink2:#9fb0c6; --ink3:#67788f;
+    --blue:#3b82f6; --blue2:#60a5fa; --teal:#2dd4bf; --violet:#a78bfa;
+    --e1:#ef4444; --e2:#f97316; --e3:#eab308; --e4:#22c55e; --e5:#64748b;
+    --good:#34d399; --bad:#f87171; --warn:#fbbf24;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5}
+  ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#26344e;border-radius:6px}
+  .mono{font-family:var(--mono)}
+
+  /* top bar */
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0b1322,#0a0f1ae6);
+    border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+  .top{display:flex;align-items:center;gap:16px;padding:12px 20px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+  .brand .dot{color:var(--blue2)}
+  .brand small{font-weight:500;color:var(--ink3);font-size:12px;margin-left:6px}
+  .mock{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--warn);border:1px solid #fbbf2455;background:#fbbf2412;padding:3px 8px;border-radius:999px}
+  .rail{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}
+  .spo{font-family:var(--mono);font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);
+    color:var(--ink3);background:var(--panel2);transition:all .25s;display:flex;align-items:center;gap:6px}
+  .spo b{color:var(--ink2);font-weight:600}
+  .spo .led{width:6px;height:6px;border-radius:50%;background:#33415a;transition:all .25s}
+  .spo.active{border-color:var(--blue);color:var(--ink);box-shadow:0 0 0 1px var(--blue),0 0 14px #3b82f655}
+  .spo.active .led{background:var(--blue2);box-shadow:0 0 8px var(--blue2)}
+  .spo.active b{color:var(--ink)}
+
+  .controls{display:flex;gap:10px;padding:0 20px 12px;flex-wrap:wrap;align-items:center}
+  button{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 14px;transition:all .15s}
+  button:hover{border-color:var(--blue);background:#16233b}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.primary{background:linear-gradient(180deg,#2563eb,#1d4ed8);border-color:#2563eb}
+  button.primary:hover{background:linear-gradient(180deg,#3b82f6,#2563eb)}
+  button.danger{border-color:#ef444455}
+  button.ghost{background:transparent}
+  .hint{color:var(--ink3);font-size:12px}
+
+  /* layout */
+  .grid{display:grid;grid-template-columns:1fr 1fr 300px;gap:14px;padding:14px 20px 40px;align-items:start}
+  @media(max-width:1100px){.grid{grid-template-columns:1fr}}
+  .col{min-width:0;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px;
+    border-bottom:1px solid var(--line);background:var(--panel2)}
+  .card-h .t{font-weight:700;font-size:13px;letter-spacing:.01em}
+  .card-h .s{font-family:var(--mono);font-size:10.5px;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+  .card-b{padding:14px 15px}
+  .screen-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--blue2);margin:0 0 2px}
+
+  /* call status */
+  .status{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink2)}
+  .status .d{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
+  .status.live{color:var(--e1);border-color:#ef444455}.status.live .d{background:var(--e1);animation:blink 1.3s infinite}
+  .status.done{color:var(--good);border-color:#34d39955}.status.done .d{background:var(--good)}
+  @keyframes blink{50%{opacity:.25}}
+
+  /* transcript */
+  .tx{display:flex;flex-direction:column;gap:11px;min-height:220px;max-height:300px;overflow-y:auto;padding-right:6px}
+  .txl{opacity:0;transform:translateY(6px);transition:.35s}
+  .txl.in{opacity:1;transform:none}
+  .txl .who{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:2px}
+  .txl.donna .who{color:var(--blue2)}
+  .txl .msg{color:var(--ink2)}.txl.donna .msg{color:var(--ink)}
+  .txl.sys{opacity:0}.txl.sys.in{opacity:1}
+  .txl.sys .msg{font-family:var(--mono);font-size:11px;color:var(--teal);background:#2dd4bf10;
+    border-left:2px solid var(--teal);padding:3px 9px;border-radius:0 6px 6px 0;display:inline-block}
+
+  /* intake fields */
+  .field{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  .field:last-child{border-bottom:0}
+  .field .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+  .field .v{color:var(--ink);font-size:13.5px}
+  .field .v .muted{color:var(--ink3)}
+  .chip{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;margin:2px 4px 2px 0;border-radius:6px;
+    background:#1b2740;border:1px solid var(--line);color:var(--ink2);animation:pop .3s}
+  @keyframes pop{from{opacity:0;transform:scale(.8)}}
+  .pmatch{background:linear-gradient(90deg,#22c55e14,transparent);border:1px solid #22c55e33;border-radius:9px;
+    padding:8px 11px;font-size:13px;animation:pop .35s}
+  .pmatch b{color:var(--good)}
+
+  /* acuity */
+  .acu{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel2)}
+  .acu .badge{font-weight:800;font-size:20px;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:#0a0f1a}
+  .acu .lab{font-weight:700}.acu .why{color:var(--ink2);font-size:12px}
+  .brk{margin-top:9px;font-family:var(--mono);font-size:11px;color:var(--ink2)}
+  .brk .row{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px dashed #1c283f}
+  .brk .row:last-child{border-bottom:0}
+  .brk .gate{color:var(--e1)}
+  .banner911{margin-top:12px;background:linear-gradient(90deg,#ef444422,#ef444408);border:1px solid var(--e1);
+    border-radius:11px;padding:12px 14px;animation:flash911 1s ease-out}
+  .banner911 .h{font-weight:800;color:var(--bad);display:flex;align-items:center;gap:8px}
+  .banner911 .h .d{width:9px;height:9px;border-radius:50%;background:var(--e1);animation:blink 1s infinite}
+  .banner911 .s{color:var(--ink);font-size:12.5px;margin-top:5px}
+  @keyframes flash911{from{background:#ef444455}}
+
+  /* doctor sidebar */
+  .side{display:flex;flex-direction:column;gap:4px;max-height:190px;overflow-y:auto}
+  .prow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;border:1px solid transparent}
+  .prow:hover{background:var(--panel2)}
+  .prow.on{background:#16233b;border-color:var(--line)}
+  .prow .esi{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:11px;color:#0a0f1a;flex:none}
+  .prow .nm{font-weight:600;font-size:13px}.prow .id{font-family:var(--mono);font-size:10px;color:var(--ink3)}
+  .prow .flag{margin-left:auto;font-size:10px;font-family:var(--mono);color:var(--bad)}
+
+  .tl{border-left:2px solid var(--line);padding-left:13px;margin:2px 0 4px;display:flex;flex-direction:column;gap:9px}
+  .tl .e{position:relative}
+  .tl .e:before{content:"";position:absolute;left:-18px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--blue);border:2px solid var(--bg)}
+  .tl .dt{font-family:var(--mono);font-size:10px;color:var(--ink3)}
+  .tl .cc{font-weight:600;font-size:12.5px}.tl .sm{color:var(--ink2);font-size:12px}
+
+  .soap{font-size:12.5px;line-height:1.55}
+  .soap .sec{margin-bottom:9px}
+  .soap .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--blue2);display:block;margin-bottom:1px}
+  .soap .body{color:var(--ink2)}
+  .soap .cursor:after{content:"▍";color:var(--blue2);animation:blink 1s infinite}
+  .prescan{font-family:var(--mono);font-size:11px;padding:6px 10px;border-radius:8px;margin-bottom:11px}
+  .prescan.pos{color:var(--bad);background:#ef444414;border:1px solid #ef444440}
+  .prescan.neg{color:var(--good);background:#22c55e12;border:1px solid #22c55e33}
+  .icd{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+  .icd .c{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:6px;background:#1a2135;border:1px solid var(--line);color:var(--ink2)}
+  .icd .c b{color:var(--blue2)}
+
+  /* curve */
+  .curve{display:flex;align-items:flex-end;gap:5px;height:96px;padding:6px 2px 0}
+  .curve .bar{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--blue2),#1d4ed8);position:relative;transition:height .5s,opacity .3s;opacity:.5}
+  .curve .bar.on{opacity:1;box-shadow:0 0 12px #3b82f680}
+  .curve .bar span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:9.5px;color:var(--ink3)}
+  .curve-x{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--ink3);margin-top:5px}
+  .curve-head{font-size:12px;color:var(--ink2);margin-top:9px}
+  .curve-head b{color:var(--good)}
+
+  /* activity feed */
+  .feed{display:flex;flex-direction:column;gap:0;max-height:520px;overflow-y:auto;font-size:12px}
+  .fitem{display:flex;gap:9px;padding:8px 4px;border-bottom:1px solid #16223650;animation:slidein .3s}
+  @keyframes slidein{from{opacity:0;transform:translateX(8px)}}
+  .fitem .tm{font-family:var(--mono);font-size:10px;color:var(--ink3);white-space:nowrap;padding-top:1px}
+  .fitem .bd{min-width:0}
+  .ftag{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:5px;margin-right:6px;white-space:nowrap}
+  .fitem .msg{color:var(--ink2)}
+  .fitem.gov .msg:after{content:" · governed";color:var(--violet);font-family:var(--mono);font-size:10px}
+  .empty{color:var(--ink3);text-align:center;padding:30px 10px;font-size:12px}
+  .legend{font-family:var(--mono);font-size:10px;color:var(--ink3);padding:8px 2px 0;line-height:1.7}
+  .foot{color:var(--ink3);font-size:11px;padding:6px 20px 30px;font-family:var(--mono)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">Donna<span class="dot">.</span><small>for medicine — live demo</small></div>
+    <span class="mock">● mock mode · zero keys</span>
+    <div class="rail" id="rail"></div>
+  </div>
+  <div class="controls">
+    <button class="primary" id="btnA">▶ Margaret Chen — chest pain (911 path)</button>
+    <button id="btnB">▶ Tyler Okafor — routine cough</button>
+    <button class="ghost danger" id="btnReset">↺ Reset</button>
+    <span class="hint" id="hint">Press a call to watch it land on both screens in real time.</span>
+  </div>
+</header>
+
+<div class="grid">
+  <!-- ===== SCREEN 1: RECEPTIONIST ===== -->
+  <div class="col">
+    <div class="card">
+      <div class="card-h">
+        <div><div class="screen-label">Screen 1</div><div class="t">Receptionist · Live Call Console</div></div>
+        <span class="status" id="callStatus"><span class="d"></span><span id="callStatusT">idle</span></span>
+      </div>
+      <div class="card-b">
+        <div class="tx" id="tx"><div class="empty">No active call.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="t">Structured intake</div><span class="s" id="clock">--:--</span></div>
+      <div class="card-b" id="intake">
+        <div class="field"><span class="k">Patient</span><span class="v" id="fPatient"><span class="muted">—</span></span></div>
+        <div class="field"><span class="k">Chief complaint</span><span class="v" id="fCC"><span class="muted">—</span></span></div>
+        <div class="field"><span class="k">Symptoms</span><span class="v" id="fSym"><span class="muted">—</span></span></div>
+        <div class="field"><span class="k">Meds / allergies</span><span class="v" id="fMeds"><span class="muted">—</span></span></div>
+        <div id="acuWrap" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: DOCTOR ===== -->
+  <div class="col">
+    <div class="card">
+      <div class="card-h">
+        <div><div class="screen-label">Screen 2</div><div class="t">Doctor · Provider Dashboard</div></div>
+        <span class="s" id="syncTag">awaiting BAND sync</span>
+      </div>
+      <div class="card-b"><div class="side" id="side"></div></div>
+    </div>
+    <div class="card" id="detailCard">
+      <div class="card-h"><div class="t" id="detName">Select a patient</div><span class="s" id="detId"></span></div>
+      <div class="card-b" id="detail"><div class="empty">Pick a patient in the roster, or run a call.</div></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="t">Self-evolving loop</div><span class="s">edits / call · one clinic day</span></div>
+      <div class="card-b">
+        <div class="curve" id="curve"></div>
+        <div class="curve-x"><span>call 1</span><span>call 12</span></div>
+        <div class="curve-head" id="curveHead">Doctor corrections drive the curve. <b id="curveStat">8 → 1 edits · 82% ↓</b></div>
+        <button id="btnCorrect" class="ghost" style="margin-top:11px;display:none">✎ Dr. Osei: correct &amp; sign this note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ACTIVITY / GUILD AUDIT ===== -->
+  <div class="col">
+    <div class="card">
+      <div class="card-h"><div class="t">Activity</div><span class="s">Guild-governed audit</span></div>
+      <div class="card-b">
+        <div class="feed" id="feed"><div class="empty">Every agent + human action is logged here — Guild's control plane.</div></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="foot">Donna — for medicine · self-contained mock-mode demo · real triage engine · synthetic patients (no PHI) · sponsor adapters are the swap seams for live SDKs</div>
+
+<script>
+"use strict";
+/* ============================================================================
+   SPONSOR ADAPTERS  —  mock-mode implementations behind clean interfaces.
+   Each is the exact swap-seam for the real SDK (see SPONSOR_COOKBOOK.md).
+   Every call pulses the sponsor chip + writes a governed audit event.
+============================================================================ */
+const SPONSORS = [
+  {id:'gemini', name:'Gemini',  color:'#4285f4', role:'voice + SOAP + reasoning'},
+  {id:'pioneer',name:'Pioneer', color:'#22d3ee', role:'self-evolving triage / NER'},
+  {id:'band',   name:'BAND',    color:'#a78bfa', role:'real-time care room'},
+  {id:'actian', name:'Actian',  color:'#f59e0b', role:'on-prem patient vectors'},
+  {id:'guild',  name:'Guild',   color:'#34d399', role:'control plane / audit'},
+  {id:'vapi',   name:'VAPI',    color:'#f472b6', role:'telephony + Deepgram ASR'},
+];
+let clockSec = 0, feedEmpty = true;
+function fmtClock(s){const m=Math.floor(s/60),ss=s%60;return String(8+Math.floor((2*60+s)/3600)).padStart(2,'0')}
+function pulse(id){const el=document.querySelector('.spo[data-id="'+id+'"]');if(!el)return;el.classList.add('active');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('active'),900);}
+function tag(id){const s=SPONSORS.find(x=>x.id===id);return s?('<span class="ftag" style="color:'+s.color+';background:'+s.color+'1e;border:1px solid '+s.color+'40">'+s.name+'</span>'):'';}
+function timeStr(){const base=(currentScript&&currentScript.start)||480; const t=base+Math.floor(clockSec); const h=Math.floor(t/60),m=t%60; return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+
+// Guild.audit(actor, action) — the governed control-plane log
+function audit(sponsorId, msg, governed){
+  pulse(sponsorId); pulse('guild');
+  const feed=document.getElementById('feed');
+  if(feedEmpty){feed.innerHTML='';feedEmpty=false;}
+  const el=document.createElement('div');
+  el.className='fitem'+(governed?' gov':'');
+  el.innerHTML='<span class="tm">'+timeStr()+'</span><span class="bd">'+tag(sponsorId)+'<span class="msg">'+msg+'</span></span>';
+  feed.prepend(el);
+}
+// the mock adapter surface — swap bodies for real SDK calls at the hackathon
+const Adapters = {
+  vapi:   { connect:()=>audit('vapi','Inbound call connected · Deepgram ASR streaming',true) },
+  gemini: { draftSOAP:()=>audit('gemini','Drafting SOAP note (streaming)',true),
+            converse:()=>pulse('gemini') },
+  pioneer:{ extract:(n)=>audit('pioneer','Extracted '+n+' clinical entities (TLM/GLiNER)',true),
+            feedback:()=>audit('pioneer','Doctor correction → feedback submitted to retrain queue',true) },
+  band:   { sync:(what)=>{audit('band','Care-room sync → '+what,true);document.getElementById('syncTag').textContent='BAND · synced live';} },
+  actian: { match:(name,score)=>audit('actian','Vector patient match: '+name+' ('+score+')',true),
+            icd:(n)=>audit('actian','ICD-10 semantic search → '+n+' codes',true),
+            lesson:()=>audit('actian','Clinical lesson embedded + stored on-prem',true) },
+  guild:  { note:(m)=>audit('guild',m,true) },
+};
+
+/* ============================================================================
+   TRIAGE ENGINE  —  faithful JS port of reference/triage-engine (PRD §6).
+   Deterministic. No LLM touches acuity. Level 1 is reachable ONLY via the gate.
+============================================================================ */
+const RED_FLAG_RULES=[
+ {id:'suspected_mi',label:'Suspected heart attack',cat:'cardiac',script:'This could be a heart attack. Hang up and dial 911 now. Do not drive yourself — stay on the line with the 911 dispatcher.',
+  allOf:[{name:'chest_pain',anyModifier:['radiation','radiating','radiating_arm','left_arm','jaw','diaphoresis','sweating']}]},
+ {id:'stroke_fast',label:'Possible stroke (FAST)',cat:'neuro',script:'These are stroke warning signs. Call 911 immediately — note the time symptoms started.',
+  anyOf:[{name:'facial_droop'},{name:'arm_weakness'},{name:'slurred_speech'},{name:'sudden_vision_loss'}]},
+ {id:'anaphylaxis',label:'Anaphylaxis',cat:'allergic',script:'This looks like a severe allergic reaction. Use an epinephrine auto-injector if you have one and call 911 now.',
+  allOf:[{name:'throat_swelling'}],anyOf:[{name:'hives'},{name:'allergen_exposure'},{name:'difficulty_breathing'}]},
+ {id:'severe_resp',label:'Severe respiratory distress',cat:'respiratory',script:'You are having serious trouble breathing. Call 911 now and sit upright.',
+  anyOf:[{name:'difficulty_breathing',minSeverity:'severe'},{name:'gasping'},{name:'cyanosis'}]},
+ {id:'suicidal_plan',label:'Suicidal ideation with plan',cat:'psychiatric',script:'Your safety matters and help is available. I am connecting you to 911 / the 988 Lifeline — please stay with me.',
+  allOf:[{name:'suicidal_ideation',anyModifier:['with_plan','plan','means','intent']}]},
+ {id:'hemorrhage',label:'Uncontrolled hemorrhage',cat:'hemorrhage',script:'Apply firm direct pressure and call 911 immediately.',
+  anyOf:[{name:'uncontrolled_bleeding'},{name:'severe_bleeding'}]},
+ {id:'unresponsive',label:'Unresponsive / not breathing',cat:'neuro',script:'Call 911 immediately. If not breathing normally, begin CPR — the dispatcher will coach you.',
+  anyOf:[{name:'unresponsive'},{name:'not_breathing'},{name:'no_pulse'}]},
+ {id:'thunderclap',label:'Thunderclap headache',cat:'neuro',script:'A sudden worst-ever headache needs emergency evaluation. Call 911 now.',
+  allOf:[{name:'headache',anyModifier:['thunderclap','worst_ever','sudden_severe']}]},
+];
+const SYMPTOM_WEIGHTS={chest_pain:3,difficulty_breathing:3,shortness_of_breath:2.5,palpitations:2,syncope:2.5,confusion:3,
+ numbness:2,weakness:1.5,seizure:3,severe_abdominal_pain:3,abdominal_pain:2,vomiting:1.5,diarrhea:1.25,dehydration:1.5,
+ headache:1,dizziness:1.5,fever:1.5,cough:0.75,sore_throat:0.5,congestion:0.25,rash:0.75,hives:1.5,nausea:0.75,
+ diaphoresis:1,back_pain:1,fatigue:0.75,ear_pain:0.5,urinary_symptoms:1,anxiety:1,suicidal_ideation:3};
+const CFG={thresholds:{l2:6,l3:3,l4:1},sevMult:{mild:0.5,moderate:1,severe:1.5},defSym:1,
+ risk:{elderly:65,elderlyPts:1,infant:1,infantPts:1,pregPts:1,defCom:0.25,
+   com:{cardiac:1,chf:1.5,copd:1,asthma:0.75,diabetes:0.5,ckd:0.75,immunocompromised:1,cancer:1,hypertension:0.5,stroke_history:1},
+   med:{anticoagulant:1,warfarin:1,insulin:0.5,immunosuppressant:1,chemotherapy:1}},
+ traj:{windowDays:30,perVisit:1,cap:3,worsen:1}};
+const norm=s=>String(s).trim().toLowerCase().replace(/[\s-]+/g,'_');
+const SR={mild:1,moderate:2,severe:3};
+const sevOf=s=>s.severity||'moderate';
+function symOK(c,s){ if(s.negated)return false; if(c.name&&norm(c.name)!==norm(s.name))return false;
+  const m=(s.modifiers||[]).map(norm);
+  if(c.anyModifier&&!c.anyModifier.some(x=>m.includes(norm(x))))return false;
+  if(c.minSeverity&&SR[sevOf(s)]<SR[c.minSeverity])return false; return true; }
+function ruleFires(r,syms){ const matched=[];
+  for(const c of r.allOf||[]){const h=syms.find(s=>symOK(c,s));if(!h)return null;matched.push(h.name+((h.modifiers||[]).length?' ('+h.modifiers.join(', ')+')':''));}
+  if(r.anyOf&&r.anyOf.length){let ok=false;for(const c of r.anyOf){const h=syms.find(s=>symOK(c,s));if(h){ok=true;matched.push(h.name);break;}}if(!ok)return null;}
+  return matched; }
+function triage(enc){
+  const syms=enc.symptoms||[], pt=enc.patient||{}; const breakdown=[]; let redFlag=null;
+  for(const r of RED_FLAG_RULES){const m=ruleFires(r,syms);if(m){redFlag=Object.assign({},r,{matched:m});break;}}
+  let symPts=0; for(const s of syms){ if(s.negated)continue; const base=SYMPTOM_WEIGHTS[norm(s.name)]??CFG.defSym;
+    const p=Math.round(base*(CFG.sevMult[sevOf(s)]??1)*100)/100; if(p===0)continue; symPts+=p;
+    breakdown.push({c:'symptom',label:s.name,detail:sevOf(s)+' ×'+(CFG.sevMult[sevOf(s)]??1),pts:p}); }
+  let riskPts=0;
+  if(pt.age>=CFG.risk.elderly){riskPts+=CFG.risk.elderlyPts;breakdown.push({c:'risk',label:'age',detail:'age '+pt.age+' ≥ 65',pts:CFG.risk.elderlyPts});}
+  else if(pt.age<CFG.risk.infant){riskPts+=CFG.risk.infantPts;breakdown.push({c:'risk',label:'age',detail:'infant',pts:CFG.risk.infantPts});}
+  for(const c of pt.comorbidities||[]){const p=CFG.risk.com[norm(c)]??CFG.risk.defCom;if(!p)continue;riskPts+=p;breakdown.push({c:'risk',label:'comorbidity',detail:c,pts:p});}
+  const total=Math.round((symPts+riskPts)*100)/100;
+  let level; if(redFlag){level=1;} else if(total>=CFG.thresholds.l2)level=2; else if(total>=CFG.thresholds.l3)level=3; else if(total>=CFG.thresholds.l4)level=4; else level=5;
+  return {level,dispatch911:!!redFlag,redFlag,total,breakdown};
+}
+const ESI_COLOR={1:'var(--e1)',2:'var(--e2)',3:'var(--e3)',4:'var(--e4)',5:'var(--e5)'};
+const ESI_LABEL={1:'resuscitation',2:'emergent',3:'urgent',4:'less-urgent',5:'non-urgent'};
+
+/* ============================================================================
+   DATA  —  synthetic patients + ICD-10 + curve (from demo-content/, no PHI)
+============================================================================ */
+const PATIENTS=[
+ {id:'10023',name:'Margaret Chen',age:71,esi:1,flag:'911',meds:'lisinopril · amlodipine · omeprazole · atorvastatin',allergies:'penicillin',
+  conditions:['hypertension','hyperlipidemia'],
+  prior:[{dt:'2026-05-14',cc:'Hypertension follow-up',sm:'Home BP ~142/88; amlodipine added. Recheck 6 wks.'},
+         {dt:'2026-06-20',cc:'Epigastric burning after meals',sm:'Started omeprazole. Return precautions: chest pain, radiation to arm/jaw, exertional symptoms.'}]},
+ {id:'10031',name:'Tyler Okafor',age:24,esi:4,meds:'albuterol PRN · fluticasone BID',allergies:'sulfa',conditions:['asthma'],
+  prior:[{dt:'2025-11-02',cc:'Asthma flare (cold weather)',sm:'Controller stepped up to BID. No urgent visits.'}]},
+ {id:'10057',name:'Liam Nguyen',age:4,esi:4,meds:"children's acetaminophen PRN",allergies:'none',conditions:[],
+  prior:[{dt:'2026-02-09',cc:'Ear tugging + fussiness (parent call)',sm:'R acute otitis media; amoxicillin, resolved.'}]},
+ {id:'10042',name:'Denise Walker',age:58,esi:4,meds:'metformin · empagliflozin · losartan',allergies:'lisinopril',conditions:['diabetes','hypertension'],
+  prior:[{dt:'2026-04-18',cc:'Med refill',sm:'A1c 7.1% stable; 90-day refills.'},
+         {dt:'2026-07-01',cc:'Dysuria + frequency',sm:'Uncomplicated UTI; nitrofurantoin x5d.'}]},
+ {id:'10064',name:"James O'Leary",age:63,esi:5,meds:'oxycodone-APAP PRN (tapering) · CPAP',allergies:'codeine',conditions:['post-op cholecystectomy','sleep apnea'],
+  prior:[{dt:'2026-07-10',cc:'Surgical discharge — lap chole',sm:'Uncomplicated; opioid taper plan, 2-wk follow-up.'},
+         {dt:'2026-07-15',cc:'Incision care question (POD5)',sm:'Mild port-site redness, no drainage/fever. Reassured.'}]},
+ {id:'10008',name:'Lucía Ramírez',age:47,esi:5,meds:'sumatriptan PRN · levothyroxine',allergies:'ibuprofen',conditions:['migraine','hypothyroidism'],
+  prior:[{dt:'2026-03-27',cc:'Migraine frequency ↑',sm:'Call handled in Spanish; trigger diary started.'},
+         {dt:'2026-06-05',cc:'Thyroid lab question',sm:'TSH in range; no dose change.'}]},
+];
+const ICD={
+  R079:{c:'R07.9',d:'Chest pain, unspecified'}, I209:{c:'I20.9',d:'Angina pectoris'}, I219:{c:'I21.9',d:'Acute MI (r/o)'},
+  R053:{c:'R05.3',d:'Chronic cough'}, R051:{c:'R05.1',d:'Acute cough'}, J45:{c:'J45.909',d:'Asthma, uncomplicated'},
+};
+const CURVE=[8,7,7,5,6,4,3,4,2,2,1,1];
+
+/* ============================================================================
+   CALL SCRIPTS  —  timelines that drive real state + real triage + adapters
+============================================================================ */
+// symptom-set builders (fed to the real triage engine)
+const scripts = {
+ A: { start:482, patient:'10023', // 08:02
+   steps:[
+    {t:200, act:()=>{setStatus('live','in call');Adapters.vapi.connect();}},
+    {t:300, say:['Donna',"Good morning, you've reached Bayview Family Health. This is Donna. This call is recorded so your care team can review it. How can I help?",1]},
+    {t:1900,say:['Margaret',"Hi — this is Margaret Chen. I've got a tightness in my chest and wasn't sure if I should bother anyone this early."]},
+    {t:2600,sys:'matching caller…'},
+    {t:3200,act:()=>{Adapters.actian.match('Margaret Chen · ID 10023','0.94');matchPatient('10023',2);Adapters.band.sync('patient context → Dr. dashboard');}},
+    {t:3600,act:()=>{setCC('Chest tightness');setMeds('10023');}},
+    {t:4200,say:['Donna',"You're never a bother, Margaret — I have your record right here. When did the tightness start?",1]},
+    {t:5600,say:['Margaret',"About forty minutes ago. I thought it was my heartburn — I take that new pill — but the antacid isn't touching it. It feels heavier."]},
+    {t:6400,act:()=>{addSym({name:'chest_pain',severity:'moderate',modifiers:['pressure']});Adapters.pioneer.extract(3);runTriage();}},
+    {t:7200,say:['Donna',"Heavier — thank you. Does it move anywhere — your arm, jaw, or back?",1]},
+    {t:8600,say:['Margaret',"It's… going down my left arm. That's strange, isn't it?"]},
+    {t:9300,act:()=>{updateSym('chest_pain',{name:'chest_pain',severity:'moderate',modifiers:['pressure','left_arm','radiation']});Adapters.pioneer.extract(1);runTriage();}},
+    {t:10100,say:['Donna',"You're doing great. Are you sweaty or nauseous at all? Any trouble breathing?",1]},
+    {t:11300,say:['Margaret',"A little clammy, and queasy. Breathing's okay, I think."]},
+    {t:12000,act:()=>{addSym({name:'diaphoresis',severity:'moderate'});addSym({name:'nausea',severity:'mild'});addSym({name:'difficulty_breathing',negated:true});Adapters.pioneer.extract(3);runTriage();fire911();}},
+    {t:12600,say:['Donna',"Margaret, listen carefully. I'm not a doctor and I can't tell you what this is — but chest tightness spreading to your arm, with sweating and nausea, we treat as an emergency, every time. Hang up and call 911 right now.",1]},
+    {t:14200,say:['Margaret',"911? I don't want to cause a scene…"]},
+    {t:15000,say:['Donna',"This is exactly what 911 is for. Don't drive yourself — unlock your door and sit down. I've alerted Dr. Osei and the front desk, and everything is in your chart. You won't have to repeat yourself.",1]},
+    {t:16600,say:['Margaret',"Okay. I'll call them now. Thank you, dear."]},
+    {t:17400,act:()=>{setStatus('done','escalated · 911');saveEncounter();openDoctor('10023',true);}},
+   ]},
+ B: { start:707, patient:'10031', // 11:47
+   steps:[
+    {t:200, act:()=>{setStatus('live','in call');Adapters.vapi.connect();}},
+    {t:300, say:['Donna',"Bayview Family Health, this is Donna. This call is recorded for your care team. What can I do for you?",1]},
+    {t:1800,say:['Tyler',"Hey — this is Tyler Okafor. I've had a cough that just won't quit and figured I should get it looked at."]},
+    {t:2500,sys:'matching caller…'},
+    {t:3100,act:()=>{Adapters.actian.match('Tyler Okafor · ID 10031','0.91');matchPatient('10031',1);Adapters.band.sync('patient context → Dr. dashboard');setCC('Persistent cough');setMeds('10031');}},
+    {t:3900,say:['Donna',"Hi Tyler, I've got your chart open. How long has the cough been going on?",1]},
+    {t:5100,say:['Tyler',"About ten days. Mostly dry, worse at night."]},
+    {t:5800,act:()=>{addSym({name:'cough',severity:'moderate',modifiers:['dry','nocturnal']});Adapters.pioneer.extract(3);runTriage();}},
+    {t:6600,say:['Donna',"Since you have asthma on file — any wheezing, or reaching for albuterol more than usual?",1]},
+    {t:7800,say:['Tyler',"No, maybe twice all week, which is normal for me."]},
+    {t:8500,say:['Donna',"Any fever, chest pain, or trouble breathing?",1]},
+    {t:9600,say:['Tyler',"No fever, no chest pain. Breathing's fine — just the cough."]},
+    {t:10300,act:()=>{addSym({name:'fever',negated:true});addSym({name:'chest_pain',negated:true});addSym({name:'difficulty_breathing',negated:true});Adapters.pioneer.extract(2);runTriage();}},
+    {t:11100,say:['Donna',"That's reassuring. A cough past a week is worth a look, but nothing urgent — let's get you seen soon. Dr. Osei has 9:40 tomorrow or 2:15. Preference?",1]},
+    {t:12500,say:['Tyler',"9:40 works. Thanks, Donna."]},
+    {t:13200,act:()=>{Adapters.guild.note('Appointment booked · Dr. Osei · tomorrow 9:40 AM');setStatus('done','triaged · booked');saveEncounter();openDoctor('10031',false);}},
+   ]},
+};
+
+/* ============================================================================
+   RUNTIME STATE + RENDER
+============================================================================ */
+let currentScript=null, timers=[], symSet=[], lastResult=null, ccText='', activePatient=null, tickTimer=null;
+
+function setStatus(cls,txt){const s=document.getElementById('callStatus');s.className='status '+(cls||'');document.getElementById('callStatusT').textContent=txt;}
+function setCC(t){ccText=t;document.getElementById('fCC').textContent=t;}
+function setMeds(pid){const p=PATIENTS.find(x=>x.id===pid);document.getElementById('fMeds').innerHTML=p?(p.meds+' <span class="muted">· allergy: '+p.allergies+'</span>'):'<span class="muted">—</span>';}
+function matchPatient(pid,priors){const p=PATIENTS.find(x=>x.id===pid);activePatient=p;
+  document.getElementById('fPatient').innerHTML='<span class="pmatch"><b>'+p.name+'</b> · ID '+p.id+' · age '+p.age+' · <b>returning — '+priors+' prior encounter'+(priors>1?'s':'')+'</b></span>';}
+function addSym(s){symSet.push(s);renderSyms();}
+function updateSym(name,ns){const i=symSet.findIndex(s=>s.name===name&&!s.negated);if(i>=0)symSet[i]=ns;else symSet.push(ns);renderSyms();}
+function renderSyms(){const el=document.getElementById('fSym');const vis=symSet.filter(s=>!s.negated);
+  if(!vis.length){el.innerHTML='<span class="muted">listening…</span>';return;}
+  el.innerHTML=vis.map(s=>'<span class="chip">'+s.name.replace(/_/g,' ')+((s.modifiers||[]).length?' · '+s.modifiers.join(', '):'')+'</span>').join('');}
+
+function runTriage(){
+  const enc={chiefComplaint:ccText,symptoms:symSet,patient:activePatient?{age:activePatient.age,comorbidities:activePatient.conditions}:{}};
+  const r=triage(enc); lastResult=r;
+  const w=document.getElementById('acuWrap'); const col=ESI_COLOR[r.level];
+  let brk=r.breakdown.map(b=>'<div class="row"><span>'+b.label.replace(/_/g,' ')+' <span style="color:var(--ink3)">'+b.detail+'</span></span><span>+'+b.pts+'</span></div>').join('');
+  if(r.redFlag)brk='<div class="row gate"><span>⚠ RED-FLAG GATE · '+r.redFlag.label+'</span><span>→ L1</span></div>'+brk;
+  w.innerHTML='<div class="acu"><div class="badge" style="background:'+col+'">'+r.level+'</div>'
+    +'<div><div class="lab" style="color:'+col+'">ESI '+r.level+' · '+ESI_LABEL[r.level]+'</div>'
+    +'<div class="why">'+(r.redFlag?('deterministic gate: '+r.redFlag.matched.join(' + ')):('score '+r.total+' · deterministic rubric'))+'</div></div></div>'
+    +'<div class="brk">'+brk+'</div>';
+  audit('pioneer','Acuity computed → ESI '+r.level+(r.redFlag?' (gate: '+r.redFlag.label+')':' (score '+r.total+')'),true);
+}
+function fire911(){
+  const r=lastResult; if(!r||!r.dispatch911)return;
+  const w=document.getElementById('acuWrap');
+  w.insertAdjacentHTML('beforeend','<div class="banner911"><div class="h"><span class="d"></span>RED FLAG · CALL 911 · Level 1 cardiac</div><div class="s">'+r.redFlag.script+'</div></div>');
+  setStatus('live','RED FLAG · 911');
+  Adapters.guild.note('red_flag_gate → 911 script executed · on-call provider paged');
+  Adapters.band.sync('RED-FLAG alert → Dr. Osei + front desk');
+}
+function saveEncounter(){Adapters.guild.note('Encounter saved to patient record · immutable version written');}
+
+/* ---- doctor screen ---- */
+function renderRoster(){
+  const el=document.getElementById('side');
+  el.innerHTML=PATIENTS.map(p=>'<div class="prow" data-id="'+p.id+'"><div class="esi" style="background:'+ESI_COLOR[p.esi]+'">'+p.esi+'</div>'
+    +'<div><div class="nm">'+p.name+'</div><div class="id">ID '+p.id+' · age '+p.age+'</div></div>'
+    +(p.flag?'<span class="flag">● '+p.flag+'</span>':'')+'</div>').join('');
+  el.querySelectorAll('.prow').forEach(r=>r.onclick=()=>openDoctor(r.dataset.id,r.dataset.id==='10023'));
+}
+function openDoctor(pid,redflag){
+  const p=PATIENTS.find(x=>x.id===pid); if(!p)return;
+  document.querySelectorAll('.prow').forEach(r=>r.classList.toggle('on',r.dataset.id===pid));
+  document.getElementById('detName').textContent=p.name;
+  document.getElementById('detId').textContent='ID '+p.id+' · ESI '+p.esi;
+  Adapters.band.sync('opened '+p.name+' on provider dashboard');
+  const soap = pid==='10023'
+    ? {pre:true, S:"71F (HTN, GERD, hyperlipidemia). ~40 min substernal chest pressure radiating to the LEFT ARM, not relieved by antacid. Associated diaphoresis and nausea. Recently started omeprazole — atypical for prior GERD. Home alone.",
+        O:"Telephone encounter — no in-clinic vitals. Conversant, denies acute dyspnea.",
+        A:"Chest pain with concerning features for ACS (radiation, diaphoresis, age, cardiac risk). ACS cannot be excluded by phone. Red-flag gate POSITIVE.",
+        P:"911 activated during call; advised to stop activity, unlock door, await EMS. Dr. Osei paged. Welfare-check callback ≤60 min. Prior GERD note surfaced for context.",
+        icd:[ICD.R079,ICD.I209,ICD.I219]}
+    : {pre:false, S:"24M, mild persistent asthma (albuterol PRN, fluticasone BID; sulfa allergy). 10 days of dry cough, worse at night. No fever, no wheeze, no dyspnea, no chest pain. Albuterol at baseline.",
+        O:"Telephone encounter. No red-flag features. Stable asthma per report.",
+        A:"Persistent cough >1 week, no red flags, stable asthma. Low acuity (ESI 4). Ddx: post-viral cough, cough-variant asthma, GERD.",
+        P:"Booked with Dr. Osei tomorrow 9:40 AM. Return precautions: fever, wheeze, dyspnea. Confirm pharmacy at check-in.",
+        icd:[ICD.R053,ICD.J45,ICD.R051]};
+  const priors=p.prior.map(e=>'<div class="e"><div class="dt">'+e.dt+'</div><div class="cc">'+e.cc+'</div><div class="sm">'+e.sm+'</div></div>').join('');
+  const d=document.getElementById('detail');
+  d.innerHTML='<div style="font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink3);margin-bottom:6px">LONGITUDINAL TIMELINE</div>'
+    +'<div class="tl">'+priors+'</div>'
+    +'<div class="prescan '+(soap.pre?'pos':'neg')+'">red-flag pre-scan: '+(soap.pre?'⚠ POSITIVE — cardiac':'✓ negative')+'</div>'
+    +'<div class="soap" id="soapBox"></div><div class="icd" id="icdBox"></div>';
+  streamSOAP(soap);
+}
+function streamSOAP(soap){
+  Adapters.gemini.draftSOAP();
+  const box=document.getElementById('soapBox');
+  const secs=[['S',soap.S],['O',soap.O],['A',soap.A],['P',soap.P]];
+  box.innerHTML=secs.map((s,i)=>'<div class="sec"><span class="lbl">'+({S:'SUBJECTIVE',O:'OBJECTIVE',A:'ASSESSMENT',P:'PLAN'})[s[0]]+'</span><span class="body" id="soap_'+i+'"></span></div>').join('');
+  let i=0;
+  function typeSec(){
+    if(i>=secs.length){ // done
+      Adapters.actian.icd(soap.icd.length);
+      document.getElementById('icdBox').innerHTML=soap.icd.map(c=>'<span class="c"><b>'+c.c+'</b> '+c.d+'</span>').join('');
+      Adapters.guild.note('SOAP draft complete · '+soap.icd.length+' ICD-10 codes attached');
+      document.getElementById('btnCorrect').style.display='inline-block';
+      return;
+    }
+    const el=document.getElementById('soap_'+i); const words=secs[i][1].split(' '); let w=0;
+    el.parentElement.querySelector('.body').classList.add('cursor');
+    const iv=setInterval(()=>{ el.textContent+=(w?' ':'')+words[w]; w++;
+      if(w>=words.length){clearInterval(iv);el.classList.remove('cursor');i++;setTimeout(typeSec,120);} },38);
+  }
+  typeSec();
+}
+
+/* ---- self-evolving curve ---- */
+function renderCurve(active){
+  const max=Math.max.apply(null,CURVE);
+  document.getElementById('curve').innerHTML=CURVE.map((v,i)=>
+    '<div class="bar'+(active!=null&&i===active?' on':'')+'" style="height:'+(14+v/max*80)+'px" title="call '+(i+1)+': '+v+' edits"><span>'+v+'</span></div>').join('');
+}
+function doCorrection(){
+  document.getElementById('btnCorrect').disabled=true;
+  Adapters.pioneer.feedback();
+  Adapters.actian.lesson();
+  Adapters.guild.note("Dr. Osei signed the note · correction delta captured");
+  renderCurve(11);
+  document.getElementById('curveHead').innerHTML='Correction captured → lesson stored (Actian) → Pioneer feedback queued. <b>Next similar call drafts in 1 edit, not 8.</b>';
+  document.getElementById('hint').textContent='That correction is the self-evolving loop — the same delta sharpens the next similar draft.';
+}
+
+/* ---- driver ---- */
+function clearTimers(){timers.forEach(clearTimeout);timers=[];if(tickTimer){clearInterval(tickTimer);tickTimer=null;}}
+function reset(){
+  clearTimers(); currentScript=null; symSet=[]; lastResult=null; ccText=''; activePatient=null; clockSec=0; feedEmpty=true;
+  document.getElementById('tx').innerHTML='<div class="empty">No active call.</div>';
+  document.getElementById('fPatient').innerHTML='<span class="muted">—</span>';
+  document.getElementById('fCC').innerHTML='<span class="muted">—</span>';
+  document.getElementById('fSym').innerHTML='<span class="muted">—</span>';
+  document.getElementById('fMeds').innerHTML='<span class="muted">—</span>';
+  document.getElementById('acuWrap').innerHTML='';
+  document.getElementById('detail').innerHTML='<div class="empty">Pick a patient in the roster, or run a call.</div>';
+  document.getElementById('detName').textContent='Select a patient';
+  document.getElementById('detId').textContent='';
+  document.getElementById('feed').innerHTML='<div class="empty">Every agent + human action is logged here — Guild\'s control plane.</div>';
+  document.getElementById('syncTag').textContent='awaiting BAND sync';
+  document.getElementById('btnCorrect').style.display='none';
+  document.getElementById('btnCorrect').disabled=false;
+  document.getElementById('curveHead').innerHTML='Doctor corrections drive the curve. <b>8 → 1 edits · 82% ↓</b>';
+  setStatus('','idle'); renderCurve(null); renderRoster();
+}
+function txLine(who,msg,donna,sys){
+  const tx=document.getElementById('tx'); if(tx.querySelector('.empty'))tx.innerHTML='';
+  const el=document.createElement('div');
+  el.className='txl'+(donna?' donna':'')+(sys?' sys':'');
+  el.innerHTML=sys?('<div class="msg">'+msg+'</div>'):('<div class="who">'+who+'</div><div class="msg">'+msg+'</div>');
+  tx.appendChild(el); requestAnimationFrame(()=>el.classList.add('in')); tx.scrollTop=tx.scrollHeight;
+}
+function play(which){
+  reset(); const sc=scripts[which]; currentScript=sc;
+  document.getElementById('hint').textContent = which==='A'
+    ? 'Watch acuity climb, then the red-flag gate force ESI 1 — deterministic, not a guess.'
+    : 'The everyday 95%: history gathered, meds reconciled, acuity with a visible why, booked + charted.';
+  tickTimer=setInterval(()=>{clockSec+=1;document.getElementById('clock').textContent=timeStr();},1000);
+  document.getElementById('clock').textContent=timeStr();
+  sc.steps.forEach(step=>{
+    timers.push(setTimeout(()=>{
+      if(step.say)txLine(step.say[0],step.say[1],step.say[2]);
+      if(step.sys)txLine('',step.sys,false,true);
+      if(step.act)step.act();
+    },step.t));
+  });
+}
+
+/* ---- sponsor rail + wiring ---- */
+document.getElementById('rail').innerHTML=SPONSORS.map(s=>'<span class="spo" data-id="'+s.id+'"><span class="led"></span><b>'+s.name+'</b></span>').join('');
+document.getElementById('legend').innerHTML=SPONSORS.map(s=>'<span style="color:'+s.color+'">■</span> '+s.name+' — '+s.role).join('<br>');
+document.getElementById('btnA').onclick=()=>play('A');
+document.getElementById('btnB').onclick=()=>play('B');
+document.getElementById('btnReset').onclick=reset;
+document.getElementById('btnCorrect').onclick=doCorrection;
+reset();
+</script>
+</body>
+</html>

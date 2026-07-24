@@ -1,0 +1,19 @@
+[
+  { "code": "R07.9",   "description": "Chest pain, unspecified", "category": "Symptoms & Signs" },
+  { "code": "I20.9",   "description": "Angina pectoris, unspecified", "category": "Cardiovascular" },
+  { "code": "I21.9",   "description": "Acute myocardial infarction, unspecified", "category": "Cardiovascular" },
+  { "code": "I10",     "description": "Essential (primary) hypertension", "category": "Cardiovascular" },
+  { "code": "K21.9",   "description": "Gastro-esophageal reflux disease without esophagitis", "category": "Gastrointestinal" },
+  { "code": "R10.13",  "description": "Epigastric pain", "category": "Gastrointestinal" },
+  { "code": "R05.1",   "description": "Acute cough", "category": "Respiratory" },
+  { "code": "R05.3",   "description": "Chronic cough", "category": "Respiratory" },
+  { "code": "J45.909", "description": "Unspecified asthma, uncomplicated", "category": "Respiratory" },
+  { "code": "J45.901", "description": "Unspecified asthma with (acute) exacerbation", "category": "Respiratory" },
+  { "code": "J06.9",   "description": "Acute upper respiratory infection, unspecified", "category": "Respiratory" },
+  { "code": "N39.0",   "description": "Urinary tract infection, site not specified", "category": "Genitourinary" },
+  { "code": "E11.9",   "description": "Type 2 diabetes mellitus without complications", "category": "Endocrine" },
+  { "code": "E78.5",   "description": "Hyperlipidemia, unspecified", "category": "Endocrine" },
+  { "code": "R50.9",   "description": "Fever, unspecified", "category": "Symptoms & Signs" },
+  { "code": "G43.009", "description": "Migraine without aura, not intractable, without status migrainosus", "category": "Neurological" },
+  { "code": "Z48.815", "description": "Encounter for surgical aftercare following surgery on the digestive system", "category": "Aftercare" }
+]

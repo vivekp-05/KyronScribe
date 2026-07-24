@@ -1,0 +1,168 @@
+[
+  {
+    "id": "10023",
+    "name": "Margaret Chen",
+    "dob": "1955-03-12",
+    "age": 71,
+    "phone": "(415) 555-0186",
+    "preferredLanguage": "English",
+    "allergies": ["penicillin (rash)"],
+    "medications": [
+      "lisinopril 20 mg daily",
+      "amlodipine 5 mg daily",
+      "omeprazole 20 mg daily",
+      "atorvastatin 40 mg nightly"
+    ],
+    "conditions": ["hypertension", "GERD", "hyperlipidemia"],
+    "riskFlags": ["age > 65", "hypertension", "hyperlipidemia"],
+    "priorEncounters": [
+      {
+        "date": "2026-05-14",
+        "chiefComplaint": "Hypertension follow-up",
+        "summary": "Home BP log averaging 142/88 despite good adherence. Amlodipine 5 mg added to lisinopril; low-sodium counseling reinforced. Recheck in 6 weeks.",
+        "acuityLevel": 5
+      },
+      {
+        "date": "2026-06-20",
+        "chiefComplaint": "Burning epigastric discomfort after meals",
+        "summary": "Three weeks of postprandial epigastric burning, worse lying flat, relieved by antacids. Started omeprazole trial. Return precautions given for chest pain, radiation to arm/jaw, or exertional symptoms.",
+        "acuityLevel": 4
+      }
+    ]
+  },
+  {
+    "id": "10031",
+    "name": "Tyler Okafor",
+    "dob": "2002-02-17",
+    "age": 24,
+    "phone": "(415) 555-0134",
+    "preferredLanguage": "English",
+    "allergies": ["sulfa drugs (rash)"],
+    "medications": [
+      "albuterol HFA inhaler, 2 puffs PRN",
+      "fluticasone 110 mcg inhaler, 2 puffs BID"
+    ],
+    "conditions": ["mild persistent asthma"],
+    "riskFlags": ["asthma"],
+    "priorEncounters": [
+      {
+        "date": "2025-11-02",
+        "chiefComplaint": "Asthma flare in cold weather",
+        "summary": "Increased albuterol use (4x/week) during a cold snap. Controller inhaler stepped up to BID; spacer technique reviewed. No urgent care visits.",
+        "acuityLevel": 3
+      }
+    ]
+  },
+  {
+    "id": "10057",
+    "name": "Liam Nguyen",
+    "dob": "2021-11-03",
+    "age": 4,
+    "phone": "(415) 555-0172",
+    "preferredLanguage": "English",
+    "allergies": [],
+    "medications": ["children's acetaminophen PRN"],
+    "conditions": [],
+    "riskFlags": ["pediatric (age 4) — guardian caller: Thu Nguyen (mother)"],
+    "priorEncounters": [
+      {
+        "date": "2026-02-09",
+        "chiefComplaint": "Ear tugging and fussiness (parent call)",
+        "summary": "Right acute otitis media on exam. Treated with amoxicillin, resolved without complication. Mother is the usual caller on this account.",
+        "acuityLevel": 4
+      }
+    ]
+  },
+  {
+    "id": "10042",
+    "name": "Denise Walker",
+    "dob": "1968-06-30",
+    "age": 58,
+    "phone": "(415) 555-0119",
+    "preferredLanguage": "English",
+    "allergies": ["lisinopril (intractable cough)"],
+    "medications": [
+      "metformin 1000 mg BID",
+      "empagliflozin 10 mg daily",
+      "losartan 50 mg daily"
+    ],
+    "conditions": ["type 2 diabetes mellitus", "hypertension"],
+    "riskFlags": ["diabetes", "hypertension"],
+    "priorEncounters": [
+      {
+        "date": "2026-04-18",
+        "chiefComplaint": "Medication refill — metformin and losartan",
+        "summary": "Routine 90-day refill; A1c 7.1% at last draw, stable. Refills sent to pharmacy on file, labs ordered for next visit.",
+        "acuityLevel": 5
+      },
+      {
+        "date": "2026-07-01",
+        "chiefComplaint": "Dysuria and urinary frequency",
+        "summary": "Uncomplicated UTI symptoms x2 days, no fever or flank pain. Urine culture sent; started nitrofurantoin x5 days with follow-up call if not improving.",
+        "acuityLevel": 4
+      }
+    ]
+  },
+  {
+    "id": "10064",
+    "name": "James O'Leary",
+    "dob": "1962-10-21",
+    "age": 63,
+    "phone": "(415) 555-0148",
+    "preferredLanguage": "English",
+    "allergies": ["codeine (severe nausea)"],
+    "medications": [
+      "oxycodone-acetaminophen 5-325 mg PRN (tapering)",
+      "docusate 100 mg BID",
+      "CPAP nightly"
+    ],
+    "conditions": [
+      "s/p laparoscopic cholecystectomy (2026-07-10)",
+      "obstructive sleep apnea"
+    ],
+    "riskFlags": ["post-operative (surgery 2026-07-10)", "active opioid prescription"],
+    "priorEncounters": [
+      {
+        "date": "2026-07-10",
+        "chiefComplaint": "Surgical discharge — laparoscopic cholecystectomy",
+        "summary": "Uncomplicated lap chole for symptomatic gallstones. Discharged same day with wound care instructions, opioid taper plan, and 2-week follow-up.",
+        "acuityLevel": 4
+      },
+      {
+        "date": "2026-07-15",
+        "chiefComplaint": "Incision care question (post-op day 5)",
+        "summary": "Mild redness at one port site, no drainage, fever, or spreading warmth. Photo reviewed; reassurance and warning signs given. Follow-up kept as scheduled.",
+        "acuityLevel": 5
+      }
+    ]
+  },
+  {
+    "id": "10008",
+    "name": "Lucía Ramírez",
+    "dob": "1979-04-05",
+    "age": 47,
+    "phone": "(415) 555-0163",
+    "preferredLanguage": "Spanish",
+    "allergies": ["ibuprofen (hives)"],
+    "medications": [
+      "sumatriptan 50 mg PRN",
+      "levothyroxine 75 mcg daily"
+    ],
+    "conditions": ["migraine without aura", "hypothyroidism"],
+    "riskFlags": ["preferred language: Spanish — multilingual intake flow"],
+    "priorEncounters": [
+      {
+        "date": "2026-03-27",
+        "chiefComplaint": "Increase in migraine frequency",
+        "summary": "Migraines up from 1 to 3 per month; call handled fully in Spanish and transcribed bilingually. Triptan use reviewed, trigger diary started, preventive discussion queued for visit.",
+        "acuityLevel": 4
+      },
+      {
+        "date": "2026-06-05",
+        "chiefComplaint": "Thyroid lab results question",
+        "summary": "TSH within range on 75 mcg levothyroxine. Results explained in Spanish; no dose change. Annual recheck scheduled.",
+        "acuityLevel": 5
+      }
+    ]
+  }
+]

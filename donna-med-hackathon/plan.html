@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donna — Medical · PRD & Battle Plan</title>
+<style>
+  :root{
+    --bg:#0b0f14; --bg-soft:#111823; --card:#141d2a; --card-2:#0f1620;
+    --line:#22304180; --line-solid:#243244;
+    --ink:#e7eef7; --ink-soft:#9fb0c3; --ink-faint:#6b7d92;
+    --accent:#2dd4bf; --accent-2:#38bdf8; --accent-3:#a78bfa;
+    --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --radius:16px; --maxw:1180px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f4f7fb; --bg-soft:#eef3f9; --card:#ffffff; --card-2:#f7fafd;
+      --line:#dbe4ef; --line-solid:#d3deeb;
+      --ink:#0f1b2a; --ink-soft:#41586f; --ink-faint:#6b7d92;
+      --accent:#0d9488; --accent-2:#0284c7; --accent-3:#7c3aed;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;font-size:16px}
+  a{color:var(--accent-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+
+  /* ---- Hero ---- */
+  header.hero{padding:64px 0 40px;border-bottom:1px solid var(--line);
+    background:radial-gradient(1200px 500px at 80% -10%, #2dd4bf14, transparent 60%),
+               radial-gradient(900px 400px at 0% 0%, #a78bfa10, transparent 55%)}
+  .kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:14px}
+  h1.big{font-size:clamp(34px,6vw,62px);line-height:1.02;margin:0 0 18px;font-weight:800;letter-spacing:-.02em}
+  h1.big .g{background:linear-gradient(100deg,var(--accent),var(--accent-2) 55%,var(--accent-3));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .lede{font-size:clamp(17px,2.2vw,21px);color:var(--ink-soft);max-width:760px;margin:0 0 26px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .chip{font-family:var(--mono);font-size:12px;padding:6px 11px;border:1px solid var(--line-solid);
+    border-radius:999px;color:var(--ink-soft);background:var(--card-2)}
+  .chip b{color:var(--ink)}
+
+  /* ---- Layout ---- */
+  .layout{display:grid;grid-template-columns:230px 1fr;gap:44px;padding:44px 0 90px}
+  nav.toc{position:sticky;top:22px;align-self:start;height:max-content;font-size:13.5px}
+  nav.toc div{color:var(--ink-faint);text-transform:uppercase;letter-spacing:.1em;font-size:11px;
+    margin:0 0 10px;font-family:var(--mono)}
+  nav.toc a{display:block;color:var(--ink-soft);padding:5px 10px;border-radius:8px;border-left:2px solid transparent}
+  nav.toc a:hover{color:var(--ink);background:var(--card-2);text-decoration:none}
+  nav.toc a.on{color:var(--ink);border-left-color:var(--accent);background:var(--card-2)}
+  main{min-width:0}
+  @media (max-width:880px){ .layout{grid-template-columns:1fr;gap:0} nav.toc{display:none} }
+
+  section{margin:0 0 54px;scroll-margin-top:20px}
+  h2{font-size:26px;font-weight:750;letter-spacing:-.01em;margin:0 0 6px;display:flex;align-items:baseline;gap:12px}
+  h2 .num{font-family:var(--mono);font-size:14px;color:var(--accent);font-weight:600}
+  h3{font-size:17px;margin:26px 0 10px;color:var(--ink);font-weight:700}
+  .sub{color:var(--ink-soft);margin:0 0 20px;max-width:820px}
+  p{margin:0 0 14px}
+  strong{color:var(--ink);font-weight:680}
+
+  .card{background:var(--card);border:1px solid var(--line-solid);border-radius:var(--radius);padding:22px 24px;margin:16px 0}
+  .card.tight{padding:16px 18px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:720px){ .grid2,.grid3{grid-template-columns:1fr} }
+
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{padding:7px 0 7px 24px;position:relative;color:var(--ink-soft);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:0}
+  ul.clean li:before{content:"";position:absolute;left:2px;top:15px;width:7px;height:7px;border-radius:2px;
+    background:var(--accent);transform:rotate(45deg)}
+  ul.clean li b{color:var(--ink)}
+
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line-solid);border-radius:12px}
+  .scroll table{margin:0}
+  th{text-align:left;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);
+    padding:12px 14px;border-bottom:1px solid var(--line-solid);background:var(--card-2);white-space:nowrap;font-weight:600}
+  td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-soft);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td b,td strong{color:var(--ink)}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:6px;font-weight:600}
+  .t-must{background:#f8717122;color:var(--bad);border:1px solid #f8717140}
+  .t-should{background:#fbbf2422;color:var(--warn);border:1px solid #fbbf2440}
+  .t-could{background:#38bdf822;color:var(--accent-2);border:1px solid #38bdf840}
+  .t-wont{background:#6b7d9222;color:var(--ink-faint);border:1px solid #6b7d9240}
+  .t-live{background:#34d39922;color:var(--good);border:1px solid #34d39940}
+
+  /* score bars */
+  .score-row{display:grid;grid-template-columns:190px 1fr 44px;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .score-row:last-child{border-bottom:0}
+  .score-row .lbl{color:var(--ink);font-weight:600;font-size:14px}
+  .bar{height:9px;border-radius:6px;background:var(--card-2);overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+  .score-row .val{font-family:var(--mono);font-size:14px;color:var(--ink);text-align:right}
+  .lowscore .bar i{background:linear-gradient(90deg,var(--warn),var(--bad))}
+
+  .headline-stat{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+  .stat{background:linear-gradient(160deg,var(--card),var(--card-2));border:1px solid var(--line-solid);
+    border-radius:14px;padding:20px}
+  .stat .n{font-size:34px;font-weight:800;letter-spacing:-.02em}
+  .stat .n.win{background:linear-gradient(100deg,var(--good),var(--accent-2));-webkit-background-clip:text;
+    background-clip:text;-webkit-text-fill-color:transparent}
+  .stat .n.grand{background:linear-gradient(100deg,var(--warn),var(--accent-3));-webkit-background-clip:text;
+    background-clip:text;-webkit-text-fill-color:transparent}
+  .stat .k{color:var(--ink-soft);font-size:13.5px;margin-top:4px}
+
+  pre{background:var(--card-2);border:1px solid var(--line-solid);border-radius:12px;padding:16px 18px;
+    overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--ink-soft);margin:14px 0}
+  pre b{color:var(--accent)}
+  code.inl{font-family:var(--mono);font-size:.86em;background:var(--card-2);border:1px solid var(--line);
+    padding:1px 6px;border-radius:5px;color:var(--accent)}
+
+  .callout{border-left:3px solid var(--accent);background:linear-gradient(90deg,#2dd4bf0d,transparent);
+    padding:14px 18px;border-radius:0 12px 12px 0;margin:16px 0;color:var(--ink-soft)}
+  .callout.warn{border-left-color:var(--warn);background:linear-gradient(90deg,#fbbf240d,transparent)}
+  .callout.safe{border-left-color:var(--bad);background:linear-gradient(90deg,#f871710d,transparent)}
+  .callout b{color:var(--ink)}
+
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  .steps li{counter-increment:s;position:relative;padding:12px 0 12px 46px;border-bottom:1px solid var(--line);color:var(--ink-soft)}
+  .steps li:last-child{border-bottom:0}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:8px;
+    background:var(--card-2);border:1px solid var(--line-solid);color:var(--accent);font-family:var(--mono);
+    font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .steps li b{color:var(--ink)}
+
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-family:var(--mono);
+    border:1px solid var(--line-solid);color:var(--ink-soft);background:var(--card-2);margin:0 4px 4px 0}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--ink-faint);font-size:13px}
+  .two-col-list{columns:2;column-gap:28px}
+  @media (max-width:720px){ .two-col-list{columns:1} .score-row{grid-template-columns:120px 1fr 40px} }
+  .flag{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">◆ Self-Evolving Agents Hackathon · tokens& · San Francisco · Jul 24 2026</div>
+    <h1 class="big">Donna <span class="g">for Medicine</span></h1>
+    <p class="lede">A patient calls. Donna answers, triages, transcribes, and builds their record — then hands the doctor a ready SOAP note and an explainable acuity. <strong>And every doctor correction makes the agents sharper.</strong></p>
+    <div class="meta-row">
+      <span class="chip"><b>Fusion</b> &nbsp;Donna (food-bank) + KyronScribe</span>
+      <span class="chip"><b>Team</b> &nbsp;Vivek · Sharique</span>
+      <span class="chip"><b>Build</b> &nbsp;~10 hrs · 9:30a–7:30p</span>
+      <span class="chip"><b>Sponsors hit</b> &nbsp;6 / 6</span>
+      <span class="chip"><b>Backend</b> &nbsp;Node/Express · Railway · Neon · Actian</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <div>On this page</div>
+    <a href="#reframe">The reframe</a>
+    <a href="#screens">The two screens</a>
+    <a href="#functionality">Functionality (MoSCoW)</a>
+    <a href="#triage">Triage engine (IP)</a>
+    <a href="#evolve">Self-evolving loop</a>
+    <a href="#agents">Agent roster</a>
+    <a href="#sponsors">Sponsor strategy</a>
+    <a href="#arch">Architecture</a>
+    <a href="#safety">Trust & safety</a>
+    <a href="#build">Build plan</a>
+    <a href="#demo">Demo script</a>
+    <a href="#score">Win scorecard</a>
+    <a href="#risks">Risks & open Qs</a>
+  </nav>
+
+  <main>
+
+    <!-- REFRAME -->
+    <section id="reframe">
+      <h2><span class="num">00</span> The one-line reframe</h2>
+      <div class="card">
+        <p style="font-size:15px;color:var(--ink-faint);margin-bottom:6px">Food-bank Donna was:</p>
+        <p style="font-size:18px;color:var(--ink-soft);margin-bottom:18px">“AI at the edges, <strong>deterministic fairness math</strong> in the middle.”</p>
+        <p style="font-size:15px;color:var(--ink-faint);margin-bottom:6px">Medical Donna is:</p>
+        <p style="font-size:19px;color:var(--ink)">“AI drafts, <strong>humans decide</strong>, every clinical action is <strong>governed & audited</strong> — while the agents <strong>self-evolve</strong> from each doctor’s corrections.”</p>
+      </div>
+      <p class="sub">The signature move survives the refactor: the food-bank <b>scoring engine</b> becomes a <b>deterministic, explainable triage-acuity engine</b>. You can’t hand a black box “heart attack or heartburn?” — so you don’t. The LLM structures the messy edges; a transparent rubric owns acuity; the doctor owns the medicine. That is both the trust story and the differentiator.</p>
+      <div class="grid3">
+        <div class="card tight"><h3 style="margin-top:0">The front desk is drowning</h3><p style="margin:0;font-size:14px">Hold queues, missed & after-hours calls, manual intake, context lost between calls, risky non-clinician phone triage.</p></div>
+        <div class="card tight"><h3 style="margin-top:0">The doctor is drowning</h3><p style="margin:0;font-size:14px">~2 hrs of documentation per 1 hr of care. Notes written from memory. Prior context buried in the EHR. Burnout.</p></div>
+        <div class="card tight"><h3 style="margin-top:0">The handoff is lossy</h3><p style="margin:0;font-size:14px">What the patient said at 8am rarely reaches the doctor at 2pm in structured form. Donna closes that gap in real time.</p></div>
+      </div>
+    </section>
+
+    <!-- SCREENS -->
+    <section id="screens">
+      <h2><span class="num">01</span> The two screens</h2>
+      <p class="sub">One brain, two views, a closed learning loop — exactly your ask, mapped onto real modules from both codebases.</p>
+      <div class="grid2">
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--accent-2)">Screen 1 · Receptionist / Live Call Console</h3>
+          <p style="font-size:13px;color:var(--ink-faint);margin-bottom:12px">Refactor of Donna <code class="inl">DemoStage</code> / <code class="inl">Feed</code> + KyronScribe intake</p>
+          <ul class="clean" style="font-size:14px">
+            <li><b>Live call board</b> — cards: ringing → in-call → triaged → saved</li>
+            <li><b>Streaming transcript</b> — speaker-labeled, as they talk</li>
+            <li><b>Real-time entity extraction</b> — complaint, symptoms, onset, meds, allergies light up live</li>
+            <li><b>Patient match / create</b> — “returning patient · 2 prior encounters” or new <b>Patient ID</b></li>
+            <li><b>Acuity badge</b> — deterministic ESI 1–5 + one-line why</li>
+            <li><span class="flag">911 red-flag banner</span> — Donna verbally deflects life-threats</li>
+            <li><b>Receptionist “whisper”</b> — suggested next question / missing fields</li>
+            <li><b>Save to record</b> — one click → pushes to doctor in real time (BAND)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--accent-3)">Screen 2 · Doctor / Provider Dashboard</h3>
+          <p style="font-size:13px;color:var(--ink-faint);margin-bottom:12px">Refactor of KyronScribe provider view + Donna <code class="inl">DetailPanel</code></p>
+          <ul class="clean" style="font-size:14px">
+            <li><b>Patient sidebar</b> — search / sort by acuity · recency · unsigned; red-flag badges</li>
+            <li><b>Longitudinal timeline</b> — every prior call/visit; symptom trends</li>
+            <li><b>Streaming SOAP note</b> — S/O/A/P + red-flag pre-scan banner</li>
+            <li><b>ICD-10 codes</b> — semantic-matched, click to accept/replace</li>
+            <li><b>Prior-encounter context</b> — model tool-calls <code class="inl">get_patient_history</code></li>
+            <li><b>Version diff</b> — word-level vs last signed note; immutable history</li>
+            <li><b>Provider Copilot</b> — “summarize last 3 visits” · “draft a cardiology referral”</li>
+            <li><b>Sign-off</b> — edit + sign; <b>the edit delta becomes a learning signal</b></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUNCTIONALITY -->
+    <section id="functionality">
+      <h2><span class="num">02</span> Full functionality — prioritized</h2>
+      <p class="sub">Everything you described, plus the additions I think you’re missing. <b>★ = new suggestion.</b> Protect the <span class="tag t-must">MUST</span> row ruthlessly.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Feature</th><th>Priority</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Inbound call → live transcript → structured symptom extraction</td><td><span class="tag t-must">MUST</span></td><td>Core intake</td></tr>
+          <tr><td>Patient match/create · persistent <b>Patient ID</b> · returning-caller recognition</td><td><span class="tag t-must">MUST</span></td><td>Your central ask</td></tr>
+          <tr><td>Deterministic <b>acuity triage</b> (ESI 1–5) w/ visible reasoning</td><td><span class="tag t-must">MUST</span></td><td>The IP</td></tr>
+          <tr><td>★ <span class="flag">911 red-flag emergency deflection</span> on the live call</td><td><span class="tag t-must">MUST</span></td><td>Safety + demo wow — the moment judges remember</td></tr>
+          <tr><td>Streaming SOAP note + ICD-10 on doctor dashboard</td><td><span class="tag t-must">MUST</span></td><td>From KyronScribe</td></tr>
+          <tr><td>Two live screens syncing in real time</td><td><span class="tag t-must">MUST</span></td><td>Receptionist ↔ doctor</td></tr>
+          <tr><td>★ <b>Self-evolving loop</b>: doctor corrections → measurable model improvement, live curve</td><td><span class="tag t-must">MUST</span></td><td>The hackathon theme, quantified</td></tr>
+          <tr><td>Canned/cached demo path (Margaret Chen)</td><td><span class="tag t-must">MUST</span></td><td>Inherit Donna mock mode</td></tr>
+          <tr><td>★ Longitudinal timeline + symptom trends across encounters</td><td><span class="tag t-should">SHOULD</span></td><td>“3rd cough call in 2 wks → escalate”</td></tr>
+          <tr><td>Provider Copilot chat (summarize / draft referral / ask history)</td><td><span class="tag t-should">SHOULD</span></td><td>Donna Manager Copilot → medical</td></tr>
+          <tr><td>Immutable note versioning + word-level diff</td><td><span class="tag t-should">SHOULD</span></td><td>KyronScribe</td></tr>
+          <tr><td>★ Receptionist “whisper” assist (suggested Qs, missing fields)</td><td><span class="tag t-should">SHOULD</span></td><td>Real-time co-pilot for staff</td></tr>
+          <tr><td>★ Medication & allergy capture + basic interaction/conflict flags</td><td><span class="tag t-should">SHOULD</span></td><td>Rules DB</td></tr>
+          <tr><td>★ Multilingual intake (e.g. Spanish caller → transcribe/translate)</td><td><span class="tag t-should">SHOULD</span></td><td>Equity + Gemini wow</td></tr>
+          <tr><td>★ Consent-to-record capture at call start</td><td><span class="tag t-should">SHOULD</span></td><td>Compliance</td></tr>
+          <tr><td>Patient callback — missing info / results / appt confirm (outbound VAPI)</td><td><span class="tag t-should">SHOULD</span></td><td>Donna already does outbound</td></tr>
+          <tr><td>★ Nurse triage queue sorted by acuity</td><td><span class="tag t-should">SHOULD</span></td><td>Not arrival order</td></tr>
+          <tr><td>★ After-hours / voicemail mode</td><td><span class="tag t-should">SHOULD</span></td><td>Donna is the night line</td></tr>
+          <tr><td>Appointment scheduling during call · referral/Rx draft · insurance capture</td><td><span class="tag t-could">COULD</span></td><td>Copilot extensions</td></tr>
+          <tr><td>★ Confidence flags — Donna marks uncertainty → routes to human</td><td><span class="tag t-could">COULD</span></td><td>Trust</td></tr>
+          <tr><td>Analytics — call volume, avg acuity, doc-time saved, model curve</td><td><span class="tag t-could">COULD</span></td><td>Admin</td></tr>
+          <tr><td>★ Symptom body-map viz · de-identification pipeline for training store</td><td><span class="tag t-could">COULD</span></td><td>Repurpose <code class="inl">MapView</code> · privacy</td></tr>
+          <tr><td>Real EHR write-back · auth/multi-tenant · autonomous diagnosis/Rx</td><td><span class="tag t-wont">WON'T</span></td><td>Show the seam; never decide medicine</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- TRIAGE -->
+    <section id="triage">
+      <h2><span class="num">03</span> The triage engine — the IP</h2>
+      <p class="sub">Direct analog of the food-bank scoring engine. Runs per encounter. Deterministic, transparent, clinician-tunable — <b>no LLM touches the acuity decision.</b></p>
+      <pre><b>acuity</b>(encounter) =
+    red_flag_gate            <b># HARD GATE: any life-threat → level 1, 911 path, stop</b>
+  + vitals_severity          # HR / BP / SpO2 / temp deviation from safe range
+  + symptom_acuity_weights   # per-symptom base acuity (tunable rubric)
+  + risk_modifiers           # age, comorbidities, meds, pregnancy (from patient memory)
+  + trajectory               # worsening across recent encounters raises acuity
+  → ESI level 1 (resuscitation) … 5 (non-urgent), with a <b>visible breakdown</b></pre>
+      <div class="grid2">
+        <div class="card tight"><h3 style="margin-top:0">Why deterministic</h3><p style="margin:0;font-size:14px">Fast, reproducible, <b>defensible</b>. A clinician won’t hand triage to a black box; a regulator won’t accept “the LLM felt it was urgent.” This is the cold-chain hard-gate reborn as a <b>safety gate</b>.</p></div>
+        <div class="card tight"><h3 style="margin-top:0">Clinician-tunable weights</h3><p style="margin:0;font-size:14px">Same live sliders as the food-bank weights. A clinic raises respiratory weight during flu season. Policy is an <b>explicit human choice</b>, not hidden model behavior.</p></div>
+      </div>
+    </section>
+
+    <!-- EVOLVE -->
+    <section id="evolve">
+      <h2><span class="num">04</span> The self-evolving loop <span class="pill">THEME CENTERPIECE</span></h2>
+      <p class="sub">The event is <b>Self-Evolving Agents</b>. Donna self-evolves through two complementary mechanisms — one at the weights, one at the memory. This is not bolted on.</p>
+      <div class="grid2">
+        <div class="card">
+          <h3 style="margin-top:0">A · Weight-level — Fastino Pioneer</h3>
+          <p style="font-size:14px">Symptom NER + triage classification run on a <b>task-specific model</b> served by Pioneer. Every doctor accept/correct is a labeled example. Pioneer <b>continuously retrains on live traffic and auto-promotes better checkpoints.</b> The model gets better at <i>this clinic’s</i> patients over the day. Pioneer’s “adaptive inference” <b>is the theme.</b></p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">B · Memory-level — clinical-lesson RAG</h3>
+          <p style="font-size:14px">A revised SOAP assessment is distilled into a <b>clinical lesson</b>, embedded, and stored. Next similar encounter, the lesson is <b>semantically retrieved into the scribe’s prompt</b> — drafted right the second time. Vectors run on <b>Actian VectorAI</b>, on-prem/edge, so PHI never leaves the clinic. (KyronScribe already ships this loop.)</p>
+        </div>
+      </div>
+      <div class="callout"><b>The money shot on stage →</b> a live curve of <b>SOAP edit-distance</b> and <b>triage-correction rate</b> that trends <b>down</b>: “Call #1 needed 8 doctor edits. Call #12 needed 1.” That is a self-evolving agent, quantified.</div>
+    </section>
+
+    <!-- AGENTS -->
+    <section id="agents">
+      <h2><span class="num">05</span> Agent roster — refactor of Donna’s 5 agents</h2>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Food-bank agent</th><th>→ Medical agent</th><th>Runtime</th></tr></thead>
+        <tbody>
+          <tr><td>Intake Receptionist</td><td><b>Intake Receptionist</b> — greets, asks reason/symptoms</td><td>VAPI in-call · Gemini</td></tr>
+          <tr><td>Intake Parser</td><td><b>Clinical Intake Parser</b> — transcript → symptoms/meds/allergies</td><td><b>Pioneer</b> NER + Gemini</td></tr>
+          <tr><td>Scoring Engine</td><td><b>Triage Acuity Engine</b> — ESI + red-flag gate</td><td><b>Deterministic code</b></td></tr>
+          <tr><td>Offer Drafter</td><td><b>Scribe / SOAP Generator</b> — streaming SOAP + ICD-10</td><td>Gemini SSE + <b>Actian</b></td></tr>
+          <tr><td>Recipient Caller</td><td><b>Patient Callback</b> — missing info / results / appt (outbound)</td><td>VAPI + Gemini</td></tr>
+          <tr><td>Manager Copilot</td><td><b>Provider Copilot</b> — summarize / referral / tune config</td><td>Gemini</td></tr>
+          <tr><td>Donor Callback</td><td><i>merged into Patient Callback</i></td><td>—</td></tr>
+          <tr><td>—</td><td><b>Care Room</b> — real-time agent↔agent↔human sync</td><td><b>BAND</b></td></tr>
+          <tr><td>—</td><td><b>Control Plane</b> — governs + audits every action</td><td><b>Guild</b></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="callout">Keep Donna’s <code class="inl">dispatchMachine.ts</code> (webhook-driven, no blocking promises), <code class="inl">voice/inbound.ts</code>, <code class="inl">voice/vapi.ts</code>, and the <code class="inl">PatientStore</code> interface. Graft KyronScribe’s SSE SOAP streaming, <code class="inl">note_versions</code>, ICD-10 semantic search, red-flag pre-scan, and self-improving diagnostics where the food-bank offer/score output used to be.</div>
+    </section>
+
+    <!-- SPONSORS -->
+    <section id="sponsors">
+      <h2><span class="num">06</span> Sponsor strategy — the brownie points</h2>
+      <p class="sub">Every sponsor maps to a <b>real</b> component — nothing forced. Multiple judges per sponsor. This is the single strongest lever we have.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Sponsor</th><th>Donna component</th><th>Judge(s) in the room</th><th>Pitch line</th></tr></thead>
+        <tbody>
+          <tr><td><b>Google DeepMind</b><br><span style="font-size:12px;color:var(--ink-faint)">Gemini · headline</span></td><td>Voice + SOAP + reasoning + function-calling + multilingual</td><td>Paige Bailey <span class="tag t-live">speaker+judge</span></td><td>“Gemini is Donna’s voice and clinical brain.”</td></tr>
+          <tr><td><b>Fastino / Pioneer</b><br><span style="font-size:12px;color:var(--ink-faint)">adaptive inference</span></td><td><b>The self-evolving triage/NER model</b></td><td>Kelton Zhang <span class="tag t-live">speaker+judge</span></td><td>“Pioneer <i>is</i> the self-evolving agent — retrains on doctor corrections, live.”</td></tr>
+          <tr><td><b>BAND</b><br><span style="font-size:12px;color:var(--ink-faint)">agent↔human comms</span></td><td>The <b>Care Room</b>: receptionist ↔ doctor ↔ agents, synchronized</td><td>Ofer Mendelevitch <span class="tag t-live">judge</span></td><td>“The 8am call reaches the 2pm doctor, structured & live, over BAND.”</td></tr>
+          <tr><td><b>Actian</b><br><span style="font-size:12px;color:var(--ink-faint)">edge vector DB</span></td><td>Patient RAG · ICD-10 · lesson memory — <b>on-prem/edge</b></td><td><span style="color:var(--ink-faint)">TBD</span></td><td>“PHI never leaves the clinic. Their named use case: remote healthcare.”</td></tr>
+          <tr><td><b>Guild</b><br><span style="font-size:12px;color:var(--ink-faint)">control plane</span></td><td>Governs + audits every agent action on a chart</td><td>Tamao Nakahara · Elijah Seabock <span class="tag t-live">2 judges</span></td><td>“Every AI action on a chart is governed & traceable — table stakes for medicine.”</td></tr>
+          <tr><td><b>Replay</b><br><span style="font-size:12px;color:var(--ink-faint)">QA for web apps</span></td><td>QA the two React dashboards</td><td>Brian Hackett <span class="tag t-live">speaker+judge</span></td><td>“We ship tested UIs — Replay covers both consoles.”</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="callout warn"><b>Reality check.</b> Integrating 6 SDKs in 10 hrs isn’t real. Deeply wire <b>3</b> — Gemini + Pioneer + one of {Guild, BAND} — and narrate the rest behind clean interfaces (Donna already does this with <code class="inl">LlmClient</code>, <code class="inl">PatientStore</code>, <code class="inl">VOICE_PROVIDER</code>). <b>Pioneer is highest-leverage</b> (theme <i>and</i> bounty). Guild is second (2 judges, easy audit panel). BAND third (flashy, 1 judge).</div>
+    </section>
+
+    <!-- ARCH -->
+    <section id="arch">
+      <h2><span class="num">07</span> Architecture</h2>
+      <pre>  Patient call ─▶ VAPI (Twilio) ─▶ <b>inbound.ts / dispatchMachine.ts</b>
+        │ Deepgram ASR + Gemini in-call              │
+        ▼                                            ▼
+  Live transcript ─▶ <b>Clinical Intake Parser</b> ─▶  <b>PatientStore</b> ◀── <b>Actian VectorAI</b>
+        │            (Pioneer NER + Gemini)   (match/create · encounters)  (history·ICD-10·lessons)
+        ▼
+  <b>Triage Acuity Engine</b>  (deterministic ESI + red-flag gate → 911 path)
+        ▼
+  <b>Scribe / SOAP</b> (Gemini SSE) ─▶ SOAP + ICD-10 + red-flag pre-scan
+        │
+        ├──────────── <b>BAND Care Room</b> (real-time sync) ──────────┐
+        ▼                                                     ▼
+  <b>Screen 1 · Receptionist</b>                     <b>Screen 2 · Provider</b>
+   live call·transcript·entities·                   sidebar·timeline·SOAP·ICD-10·
+   acuity·911 banner·save                            diff·Copilot·sign-off
+                                                          │ doctor corrections
+                                                          ▼
+        Self-evolving:  <b>Pioneer</b> retrains TLM  +  clinical-lesson RAG (<b>Actian</b>)
+        <b>Guild</b> control plane governs + audits every step ────────────┘</pre>
+      <div>
+        <span class="pill">VAPI+Twilio</span><span class="pill">Deepgram ASR</span><span class="pill">Gemini</span>
+        <span class="pill">Fastino Pioneer</span><span class="pill">Actian VectorAI</span><span class="pill">BAND</span>
+        <span class="pill">Guild</span><span class="pill">Node/Express on Railway/Render/Fly</span><span class="pill">React+Vite+Tailwind</span>
+        <span class="pill">managed Postgres · Neon/Supabase</span><span class="pill">Replay QA</span>
+      </div>
+    </section>
+
+    <!-- SAFETY -->
+    <section id="safety">
+      <h2><span class="num">08</span> Trust, safety & compliance</h2>
+      <p class="sub">In medicine this is a differentiator, not boilerplate. It’s also the counter to “an LLM shouldn’t do this.”</p>
+      <ul class="clean two-col-list">
+        <li><b>Human-in-the-loop always</b> — Donna drafts; the doctor decides & signs. No autonomous diagnosis or Rx.</li>
+        <li><b>Deterministic, explained triage</b> — every acuity shows its reasoning; one-click override.</li>
+        <li><span class="flag">Red-flag / 911 deflection</span> — fail <i>safe</i>, over-escalate life-threats.</li>
+        <li><b>Hallucination guards</b> — KyronScribe’s <code class="inl">&lt;INSUFFICIENT&gt;</code> tag + Donna’s “forbid invention” prompt lesson (it once fabricated a name live).</li>
+        <li><b>Audit trail (Guild)</b> — every agent + human action on a chart is traceable.</li>
+        <li><b>PHI residency (Actian)</b> — data + vectors stay on-prem/edge; HIPAA-friendly by construction.</li>
+        <li><b>Consent-to-record</b> captured at call start.</li>
+        <li><b>De-identification</b> before anything enters the training/label store.</li>
+        <li><b>Immutable versioning</b> — notes append-only; nothing silently edited.</li>
+      </ul>
+    </section>
+
+    <!-- BUILD -->
+    <section id="build">
+      <h2><span class="num">09</span> Build plan — hour by hour</h2>
+      <p class="sub">Build the intelligence for real; simulate the expensive plumbing (inherit Donna’s mock mode). <b>Base on KyronScribe</b> (already medical) and graft Donna’s <code class="inl">voice/</code> + state machine — less to rebuild than the reverse.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Time</th><th>Build</th></tr></thead>
+        <tbody>
+          <tr><td><b>0–1h</b></td><td>Fork KyronScribe → rename Donna. Stand up <code class="inl">PatientStore</code> + seed patients (incl. returning <b>Margaret Chen</b>).</td></tr>
+          <tr><td><b>1–2.5h</b></td><td><b>Triage Acuity Engine</b> (deterministic ESI + red-flag gate). Unit-test the gate + one 911 path. <i>The star — build real.</i></td></tr>
+          <tr><td><b>2.5–4h</b></td><td>Clinical Intake Parser: transcript → symptoms (Gemini; Pioneer if time). Patient match/create + Patient ID.</td></tr>
+          <tr><td><b>4–5.5h</b></td><td><b>Screen 1 · Receptionist</b>: live transcript, entity panel, acuity badge, 911 banner, save.</td></tr>
+          <tr><td><b>5.5–7h</b></td><td><b>Screen 2 · Provider</b>: sidebar + streaming SOAP + ICD-10 + timeline.</td></tr>
+          <tr><td><b>7–8h</b></td><td><b>Self-evolving loop</b>: capture edits → retrain/lesson stub → <b>live improvement curve</b>.</td></tr>
+          <tr><td><b>8–9h</b></td><td>Wire the flashiest sponsor (BAND care-room <i>or</i> Guild audit panel) + Provider Copilot.</td></tr>
+          <tr><td><b>9–10h</b></td><td>Canned demo scenario + one real inbound VAPI call if ahead. Polish. Rehearse.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="callout"><b>Non-negotiables:</b> ① canned Margaret-Chen path (no live latency stalls the pitch) · ② the self-evolving curve (theme, quantified) · ③ the 911 red-flag beat (the moment judges quote).</div>
+    </section>
+
+    <!-- DEMO -->
+    <section id="demo">
+      <h2><span class="num">10</span> Demo script — the 2-minute pitch</h2>
+      <ol class="steps">
+        <li><b>“Margaret Chen, 71, calls at 8am with chest tightness.”</b> Trigger the inbound call.</li>
+        <li>Donna answers, asks 3 Qs; <b>transcript streams</b> on the console; symptoms extract live.</li>
+        <li><span class="flag">Red-flag fires</span> — chest pain + radiating arm → <b>Level 1</b>, Donna says “hang up and call 911,” banner blares. <i>(Safety beat.)</i></li>
+        <li>Reset to a routine case: Donna <b>recognizes Margaret</b> — “returning · 2 prior encounters” — attaches her Patient ID.</li>
+        <li>Switch to <b>Screen 2</b>: doctor opens Margaret; <b>SOAP streams in</b> with ICD-10 + red-flag pre-scan; prior visits right there.</li>
+        <li>Doctor <b>corrects one line</b> and signs. The correction is captured.</li>
+        <li><b>Closer — the curve:</b> “Call #12, same symptom cluster — now <b>one</b> edit, not eight. Pioneer retrained on Dr. Chen’s corrections; the lesson memory kicked in. <b>The agent evolved itself, on our data, in one afternoon.</b>”</li>
+      </ol>
+    </section>
+
+    <!-- SCORE -->
+    <section id="score">
+      <h2><span class="num">11</span> Impact & win-probability scorecard</h2>
+      <p class="sub">Honest read — not a hype sheet. Scored 0–10.</p>
+
+      <div class="headline-stat">
+        <div class="stat"><div class="n win">65–75%</div><div class="k">Win <b>a</b> prize (a sponsor bounty) — our strongest, most likely outcome. Pioneer & Guild most winnable.</div></div>
+        <div class="stat"><div class="n grand">25–35%</div><div class="k">Win the <b>grand prize</b> — strong contender, capped by “medical scribe is a done idea” + execution risk.</div></div>
+      </div>
+
+      <div class="card">
+        <div class="score-row"><div class="lbl">Sponsor fit</div><div class="bar"><i style="width:95%"></i></div><div class="val">9.5</div></div>
+        <div class="score-row"><div class="lbl">Theme fit (self-evolving)</div><div class="bar"><i style="width:85%"></i></div><div class="val">8.5</div></div>
+        <div class="score-row"><div class="lbl">Head start / feasibility</div><div class="bar"><i style="width:90%"></i></div><div class="val">9.0</div></div>
+        <div class="score-row"><div class="lbl">Impact / resonance</div><div class="bar"><i style="width:80%"></i></div><div class="val">8.0</div></div>
+        <div class="score-row lowscore"><div class="lbl">Novelty / differentiation</div><div class="bar"><i style="width:60%"></i></div><div class="val">6.0</div></div>
+        <div class="score-row"><div class="lbl">Demo wow</div><div class="bar"><i style="width:85%"></i></div><div class="val">8.5</div></div>
+        <div class="score-row lowscore"><div class="lbl">Execution risk (higher=better)</div><div class="bar"><i style="width:65%"></i></div><div class="val">6.5</div></div>
+      </div>
+
+      <h3>The 5 levers that raise the odds</h3>
+      <ul class="clean">
+        <li><b>Lean all-in on self-evolving</b> — make the improvement curve central, not a footnote. It’s the theme.</li>
+        <li><b>Wire Pioneer for real</b> — theme + bounty in one. A live retrain-on-corrections demo is the highest-value build.</li>
+        <li><b>Sharpen novelty</b> — lead with “the front desk and the chart, <i>learning together</i>,” not “another scribe.”</li>
+        <li><b>Nail the 911 safety beat</b> — the memorable, responsible-AI moment.</li>
+        <li><b>Don’t over-integrate</b> — 3 real sponsors beat 6 broken ones.</li>
+      </ul>
+    </section>
+
+    <!-- RISKS -->
+    <section id="risks">
+      <h2><span class="num">12</span> Risks & open questions</h2>
+      <ul class="clean">
+        <li><b>DECIDED — base on KyronScribe</b> (Node/Express/Postgres), graft Donna’s <code class="inl">voice/</code> + <code class="inl">dispatchMachine.ts</code>.</li>
+        <li><b>DECIDED — hosting:</b> Node/Express on Railway/Render/Fly (public URL for webhooks) + managed Postgres (Neon/Supabase). No AWS, no tunnel.</li>
+        <li><b>DECIDED — wire for real:</b> Pioneer + Guild + BAND + Actian (Gemini + VAPI given). Descope behind interfaces if time-boxed; keep Actian’s local-embedding fallback.</li>
+        <li><b>Still open — how “real” is the retrain in 10 hrs?</b> A live checkpoint promotion is ambitious. Fallback: a genuine few-shot / lesson-RAG improvement, framed honestly.</li>
+        <li><b>PHI in a demo</b> — synthetic patients only (Margaret Chen). Never real data.</li>
+        <li><span class="flag">Scope creep</span> — the MoSCoW list is long. Protect the MUST row ruthlessly.</li>
+      </ul>
+    </section>
+
+    <footer>
+      Fusion of <b>vivekp-05/Donna</b> + <b>sharique2004/KyronScribe</b> · tokens& Self-Evolving Agents Hackathon · San Francisco · 2026-07-24 ·
+      Full spec in <code class="inl">PRD.md</code> alongside this file.
+    </footer>
+
+  </main>
+</div>
+</div>
+
+<script>
+  // scrollspy
+  const links=[...document.querySelectorAll('nav.toc a')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const obs=new IntersectionObserver((es)=>{
+    es.forEach(e=>{ if(e.isIntersecting){ links.forEach(l=>l.classList.remove('on'));
+      const a=map.get(e.target.id); if(a)a.classList.add('on'); } });
+  },{rootMargin:'-10% 0px -80% 0px',threshold:0});
+  document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

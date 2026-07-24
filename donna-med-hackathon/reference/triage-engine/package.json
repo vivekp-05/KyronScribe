@@ -1,0 +1,31 @@
+{
+  "name": "@donna/triage-engine",
+  "version": "0.1.0",
+  "description": "Deterministic, explainable ESI-style clinical acuity triage engine for Donna-for-medicine. No LLM, no external APIs.",
+  "type": "module",
+  "main": "index.ts",
+  "types": "index.ts",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "triage",
+    "esi",
+    "clinical",
+    "acuity",
+    "deterministic",
+    "explainable",
+    "donna"
+  ],
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "typescript": "^5.6.2",
+    "vitest": "^2.1.1"
+  }
+}

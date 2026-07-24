@@ -1,0 +1,611 @@
+<title>Donna — for medicine · Pitch Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<style>
+  /* Ivory skin — sibling of the food-bank Donna deck. Variable names kept
+     from that deck (--amber is the accent), palette swapped coral → clinical
+     blue so the slide markup below is untouched. */
+  :root {
+    --ground:      #f7f3ea;
+    --panel:       #fffdf9;
+    --panel-2:     #fbf8f1;
+    --rule:        rgba(34,35,29,0.20);
+    --rule-soft:   rgba(34,35,29,0.10);
+
+    --ink:         #22231d;
+    --ink-mid:     #66685c;
+    --ink-mute:    #a09f92;
+
+    --amber:       #2563eb;
+    --amber-dim:   #1d4ed8;
+
+    --recovered:   #3f8f6b;
+    --spoiled:     #c25a5a;
+
+    --display: "Fraunces", Georgia, "Times New Roman", serif;
+    --body:    "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono:    ui-monospace, "SF Mono", "Menlo", monospace;
+  }
+
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    overflow: hidden;
+  }
+
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  #scaler { width: 1280px; height: 720px; position: relative; transform-origin: center center; }
+
+  .slide {
+    position: absolute; inset: 0;
+    padding: 84px 96px 72px;
+    box-sizing: border-box;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    background:
+      radial-gradient(120% 100% at 88% 4%, rgba(37,99,235,0.05) 0%, transparent 55%),
+      var(--ground);
+  }
+  .slide.on { display: flex; }
+  /* Slides carrying a source footer reserve room for it, so centred content never rides over it. */
+  .slide.cited { padding-bottom: 116px; }
+
+  /* ---- motion ---- */
+  .r { opacity: 0; transform: translateY(16px); }
+  .slide.on .r { animation: rise 420ms cubic-bezier(.2,.7,.3,1) forwards; animation-delay: var(--d, 0ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .slide.on .draw { animation: draw 480ms cubic-bezier(.2,.7,.3,1) forwards; animation-delay: var(--d, 0ms); }
+  @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.5px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--amber); margin: 0 0 34px;
+  }
+
+  h2 {
+    font-family: var(--display);
+    font-size: 70px; line-height: 1.02;
+    font-weight: 600; letter-spacing: -0.015em;
+    margin: 0; text-wrap: balance; max-width: 17ch;
+  }
+  h2.sm { font-size: 56px; max-width: 20ch; }
+  h2.xs { font-size: 47px; max-width: 24ch; }
+
+  .say {
+    font-size: 23px; line-height: 1.5;
+    color: var(--ink-mid); margin: 30px 0 0; max-width: 50ch;
+  }
+  .say strong { color: var(--ink); font-weight: 600; }
+  .say em { font-style: normal; color: var(--amber); }
+  .say.punch { color: var(--ink); font-size: 25px; }
+
+  .cite {
+    position: absolute; left: 96px; right: 96px; bottom: 32px;
+    font-family: var(--mono); font-size: 10px; line-height: 1.5;
+    color: #aba692; letter-spacing: 0.04em;
+  }
+
+  .rail { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--amber); transition: width 400ms cubic-bezier(.4,0,.2,1); }
+  #counter {
+    position: fixed; right: 22px; bottom: 15px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+    color: #aba692; font-variant-numeric: tabular-nums; z-index: 5;
+  }
+  #hint {
+    position: fixed; left: 22px; bottom: 15px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em;
+    color: #c2bda9; z-index: 5; transition: opacity 500ms;
+  }
+
+  /* ---- hero numbers ---- */
+  .hero {
+    font-family: var(--display);
+    font-size: 225px; line-height: 0.86;
+    font-weight: 600; letter-spacing: -0.03em;
+    color: var(--amber); font-variant-numeric: tabular-nums;
+    margin: 0;
+  }
+  .hero.md { font-size: 132px; }
+  .hero .u { font-size: 0.45em; letter-spacing: -0.02em; }
+  .hero-note {
+    font-family: var(--mono); font-size: 11.5px;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--amber-dim); margin: 16px 0 0; line-height: 1.6;
+  }
+  .hero-note.ink { color: var(--ink-mute); }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+
+  /* ---- title ---- */
+  .wordmark {
+    font-family: var(--display); font-size: 160px; font-weight: 600;
+    letter-spacing: -0.03em; line-height: 0.86; margin: 0 0 36px;
+  }
+  .wordmark .dot { color: var(--amber); }
+  .tagline {
+    font-family: var(--display); font-size: 44px; font-weight: 500;
+    line-height: 1.14; color: var(--ink); max-width: 20ch;
+    margin: 0; letter-spacing: -0.008em;
+  }
+  .tagline .turn { color: var(--amber); }
+
+  /* ---- before / after ---- */
+  .lane { position: relative; padding-top: 26px; }
+  .lane .topline {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 1px; background: var(--rule); transform-origin: left center;
+  }
+  .lane.donna .topline { height: 2px; background: var(--amber); }
+  .lane .who {
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-mute); display: block; height: 40px;
+  }
+  /* Donna is the name they should leave with. It gets to be loud. */
+  .lane.donna .who {
+    font-family: var(--display);
+    font-size: 38px; font-weight: 600;
+    letter-spacing: -0.01em; text-transform: none;
+    color: var(--amber); line-height: 1;
+  }
+  .slide.on .lane.donna .who {
+    animation: nameIn 560ms cubic-bezier(.2,.8,.28,1) forwards;
+    animation-delay: var(--d, 0ms);
+    opacity: 0;
+  }
+  @keyframes nameIn {
+    0%   { opacity: 0; transform: translateY(10px) scale(0.9); text-shadow: none; }
+    55%  { opacity: 1; transform: translateY(0) scale(1.04); text-shadow: 0 0 34px rgba(37,99,235,0.5); }
+    100% { opacity: 1; transform: scale(1); text-shadow: 0 0 16px rgba(37,99,235,0.18); }
+  }
+  .lane .dur {
+    font-family: var(--display); font-size: 66px; font-weight: 600;
+    line-height: 1; margin: 10px 0 22px; letter-spacing: -0.018em;
+    color: var(--ink-mute);
+  }
+  .lane.donna .dur { color: var(--amber); }
+
+  /* ---- bullets ---- */
+  /* The marker is positioned, not a flex item — otherwise inline <strong>/<em>
+     become flex items themselves and the list gap tears the sentence apart. */
+  ul.beats, ul.mini {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-direction: column;
+  }
+  ul.beats { margin-top: 34px; gap: 18px; }
+  ul.mini  { gap: 12px; }
+  ul.beats li, ul.mini li {
+    display: block; position: relative;
+    color: var(--ink-mid); line-height: 1.45;
+  }
+  ul.beats li { font-size: 21px; max-width: 46ch; padding-left: 22px; }
+  ul.mini  li { font-size: 17.5px; max-width: 28ch; padding-left: 19px; }
+  ul.beats li::before, ul.mini li::before {
+    content: ""; position: absolute; left: 0;
+    border-radius: 50%; background: var(--amber);
+  }
+  ul.beats li::before { width: 6px; height: 6px; top: 11px; }
+  ul.mini  li::before { width: 5px; height: 5px; top: 9px; }
+  .lane:not(.donna) ul.mini li::before { background: var(--rule); }
+  ul.beats strong, ul.mini strong { color: var(--ink); font-weight: 600; }
+  ul.beats em, ul.mini em { font-style: normal; color: var(--amber); }
+
+  /* ---- memory vignettes ---- */
+  .vig { position: relative; padding: 4px 0 4px 26px; }
+  .vig .edge {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: var(--amber); transform-origin: top center;
+  }
+  .slide.on .vig .edge { animation: growY 440ms cubic-bezier(.2,.7,.3,1) forwards; animation-delay: var(--d, 0ms); transform: scaleY(0); }
+  @keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .vig.neg .edge { background: var(--spoiled); }
+  .vig .said { font-family: var(--mono); font-size: 14.5px; line-height: 1.7; color: var(--ink); margin-bottom: 18px; }
+  .vig .said .spk { color: var(--ink-mute); }
+  .vig .did { font-size: 18px; line-height: 1.5; color: var(--ink-mid); max-width: 30ch; }
+  .vig .tag {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--recovered);
+    display: block; margin-bottom: 8px;
+  }
+  .vig.neg .tag { color: var(--spoiled); }
+
+  blockquote {
+    position: relative; margin: 0; padding: 0 0 0 22px;
+    font-family: var(--display); font-size: 25px; line-height: 1.26;
+    font-weight: 500; color: var(--ink); letter-spacing: -0.008em; max-width: 24ch;
+  }
+  blockquote .edge { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--amber); }
+
+  /* ---- partners (built with) ---- */
+  .partners { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 60px; margin-top: 46px; }
+  .partner { position: relative; padding-top: 18px; }
+  .partner .topline {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 1px; background: var(--rule); transform-origin: left center;
+  }
+  .partner .pname {
+    font-family: var(--display); font-size: 24px; font-weight: 600;
+    color: var(--amber); letter-spacing: -0.008em; margin: 0 0 6px; line-height: 1.05;
+  }
+  .partner .pline { font-size: 16px; line-height: 1.42; color: var(--ink-mid); max-width: 34ch; margin: 0; }
+
+  /* ================= the live record card ================= */
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; margin-top: 34px; }
+
+  .tx { font-family: var(--mono); font-size: 13.5px; line-height: 1.6; display: flex; flex-direction: column; gap: 14px; min-height: 300px; }
+  .tx-line { opacity: 0; transform: translateY(8px); transition: opacity 380ms, transform 380ms; }
+  .tx-line.in { opacity: 1; transform: none; }
+  .tx-line .spk { color: var(--ink-mute); letter-spacing: 0.08em; font-size: 10.5px; text-transform: uppercase; display: block; margin-bottom: 3px; }
+  .tx-line.donna .spk { color: var(--amber-dim); }
+  .tx-line .txt { color: var(--ink-mid); }
+  .tx-line.donna .txt { color: var(--ink); }
+
+  .live {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--spoiled); margin-bottom: 4px;
+  }
+  .live .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--spoiled); }
+  .slide.on .live .dot { animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+  .card { background: var(--panel); border: 1px solid var(--rule-soft); }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; border-bottom: 1px solid var(--rule-soft);
+    background: var(--panel-2);
+  }
+  .card-head .id { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--ink-mute); }
+  .card-head .ttl { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--amber); font-variant-numeric: tabular-nums; }
+  .row {
+    display: grid; grid-template-columns: 138px 1fr; gap: 16px;
+    padding: 13px 18px; border-bottom: 1px solid var(--rule-soft);
+    align-items: baseline;
+  }
+  .row:last-child { border-bottom: 0; }
+  .row .f {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--ink-mute);
+  }
+  .row .v { font-family: var(--mono); font-size: 13.5px; color: var(--ink); line-height: 1.45; }
+  .row .v .muted { color: var(--ink-mute); }
+  .row .v .struck { text-decoration: line-through; color: var(--ink-mute); }
+  .row .v .bad { color: var(--spoiled); }
+  .row .v .good { color: var(--recovered); }
+  .row .v .work { color: var(--amber); }
+  .row.flash { animation: flash 900ms ease-out; }
+  @keyframes flash { 0% { background: rgba(37,99,235,0.14); } 100% { background: transparent; } }
+  .row.flash-good { animation: flashGood 900ms ease-out; }
+  @keyframes flashGood { 0% { background: rgba(63,143,107,0.16); } 100% { background: transparent; } }
+  .row.flash-bad { animation: flashBad 900ms ease-out; }
+  @keyframes flashBad { 0% { background: rgba(194,90,90,0.14); } 100% { background: transparent; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .r, .slide.on .r { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .draw, .slide.on .draw, .vig .edge, .slide.on .vig .edge,
+    .slide.on .lane.donna .who { animation: none !important; transform: none !important; opacity: 1 !important; }
+    .rail { transition: none !important; }
+    .tx-line { transition: none !important; }
+    .row.flash, .row.flash-good, .row.flash-bad { animation: none !important; }
+    .slide.on .live .dot { animation: none !important; }
+  }
+</style>
+
+<div id="stage">
+  <div id="scaler">
+
+    <!-- 1 · Title ......................................................... -->
+    <section class="slide on">
+      <p class="eyebrow r" style="--d:40ms">Donna · for medicine</p>
+      <h1 class="wordmark r" style="--d:120ms">Donna<span class="dot">.</span></h1>
+      <p class="tagline r" style="--d:320ms">The patient already told you everything.<br><span class="turn">The chart just never heard it.</span></p>
+    </section>
+
+    <!-- 2 · The problem .................................................. -->
+    <section class="slide">
+      <p class="eyebrow r" style="--d:0ms">The problem</p>
+      <div class="split">
+        <div>
+          <p class="hero r" style="--d:80ms"><span data-count="2">2</span></p>
+          <p class="hero-note r" style="--d:420ms">hours on the EHR<br>for every hour of care</p>
+        </div>
+        <div>
+          <h2 class="sm r" style="--d:140ms">The visit ends. The typing doesn't.</h2>
+          <ul class="beats">
+            <li class="r" style="--d:280ms">Notes are written <strong>from memory</strong>, hours later.</li>
+            <li class="r" style="--d:340ms">Primary care now averages <em>~2.7 hours</em> of after-hours "pajama time" — nightly.</li>
+            <li class="r" style="--d:400ms">Documentation is the <strong>#1 driver of physician burnout</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · The gap IS the market ........................................ -->
+    <section class="slide cited">
+      <p class="eyebrow r" style="--d:0ms">The gap</p>
+      <h2 class="xs r" style="--d:60ms">The story isn't missing. It never reaches the chart.</h2>
+      <div class="split" style="margin-top:44px;">
+        <div>
+          <p class="hero md r" style="--d:140ms"><span data-count="43">43</span><span class="u">%</span></p>
+          <p class="hero-note r" style="--d:300ms">of physicians report burnout —<br>documentation leads the causes</p>
+        </div>
+        <div>
+          <p class="hero md r" style="--d:200ms">$4.6<span class="u">B</span></p>
+          <p class="hero-note ink r" style="--d:300ms">a year — the U.S. burnout bill:<br>turnover + lost hours</p>
+        </div>
+      </div>
+      <ul class="beats" style="margin-top:40px;">
+        <li class="r" style="--d:380ms"><strong>23%</strong> of patient calls go unanswered — voicemail, hold, hang-ups.</li>
+        <li class="r" style="--d:430ms"><em>62%</em> who reach voicemail leave no message; <em>85%</em> never call back.</li>
+        <li class="r" style="--d:480ms">Ambient-scribe software: <strong>~$1.2B today → ~$15B by 2035</strong>.</li>
+      </ul>
+      <div class="cite r" style="--d:540ms">Annals of Internal Medicine (Sinsky et al.) · AMA, 2024 · Harvard Business School / Annals (Han et al.) · Astute Analytica, 2026 · medical practice call-volume studies</div>
+    </section>
+
+    <!-- 4 · What Donna does .............................................. -->
+    <section class="slide">
+      <p class="eyebrow r" style="--d:0ms">What Donna does</p>
+      <h2 class="sm r" style="--d:60ms;">Charted before she hangs up.</h2>
+      <div class="split" style="margin-top:48px;">
+        <div class="lane">
+          <div class="topline draw" style="--d:140ms"></div>
+          <span class="who r" style="--d:180ms">A clinic today</span>
+          <div class="dur r" style="--d:220ms">Days</div>
+          <ul class="mini">
+            <li class="r" style="--d:270ms">Patient waits on hold; the front desk types by hand.</li>
+            <li class="r" style="--d:310ms">The doctor re-reads the chart from scratch.</li>
+            <li class="r" style="--d:350ms">The note gets written that night — from memory.</li>
+          </ul>
+        </div>
+        <div class="lane donna">
+          <div class="topline draw" style="--d:480ms"></div>
+          <span class="who" style="--d:530ms">Donna</span>
+          <div class="dur r" style="--d:660ms">Live</div>
+          <ul class="mini">
+            <li class="r" style="--d:720ms">Triages every caller <strong>before pickup</strong> — symptoms, acuity, red flags.</li>
+            <li class="r" style="--d:760ms">Matches the patient and pulls their history <em>instantly</em>.</li>
+            <li class="r" style="--d:800ms">The SOAP note is waiting when the doctor opens the chart.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="say punch r" style="--d:880ms; margin-top:40px; max-width:62ch;"><strong>Not "we'll type it up later." The chart is ready before she hangs up.</strong></p>
+    </section>
+
+    <!-- 5 · Self-evolving + safety ....................................... -->
+    <section class="slide">
+      <p class="eyebrow r" style="--d:0ms">The part a human can't do</p>
+      <h2 class="sm r" style="--d:60ms; margin-bottom:52px;">Every correction makes the next chart better.</h2>
+      <div class="split">
+        <div class="vig">
+          <div class="edge" style="--d:160ms"></div>
+          <div class="said r" style="--d:200ms"><span class="spk">Donna:</span> "Assessment: likely GERD."<br><span class="spk">Dr. Chen:</span> "This is cardiac — order a troponin."</div>
+          <div class="did r" style="--d:280ms"><span class="tag">Learned from the correction</span>The next chest-pain note drafts cardiac-first. The model retrains on live traffic.</div>
+        </div>
+        <div class="vig neg">
+          <div class="edge" style="--d:400ms"></div>
+          <div class="said r" style="--d:440ms"><span class="spk">Patient:</span> "Chest pain — spreading to my left arm."<br><span class="spk">Donna:</span> "Please hang up and call 911 now."</div>
+          <div class="did r" style="--d:520ms"><span class="tag">Red-flag gate fired</span>A transparent rubric caught it before any human queue.</div>
+        </div>
+      </div>
+      <p class="say punch r" style="--d:640ms; margin-top:48px; max-width:64ch;"><strong>A scribe writes what it heard. Donna gets better at what to write — and knows when to stop and shout.</strong></p>
+    </section>
+
+    <!-- 6 · Demo ......................................................... -->
+    <section class="slide" id="demo-slide">
+      <p class="eyebrow r" style="--d:0ms">Live demo</p>
+      <h2 class="xs r" style="--d:60ms">Watch the chart build while she's still on the line.</h2>
+      <div class="demo-grid">
+        <div class="r" style="--d:180ms">
+          <span class="live"><span class="dot"></span>Call in progress</span>
+          <div class="tx" id="tx"></div>
+        </div>
+        <div class="card r" style="--d:240ms">
+          <div class="card-head">
+            <span class="id">ENCOUNTER · 4471</span>
+            <span class="ttl" id="d-clock">BAYVIEW CLINIC</span>
+          </div>
+          <div class="row" id="row-patient"><span class="f">Patient</span><span class="v" id="d-patient"><span class="muted">—</span></span></div>
+          <div class="row" id="row-cc"><span class="f">Chief complaint</span><span class="v" id="d-cc"><span class="muted">—</span></span></div>
+          <div class="row" id="row-sym"><span class="f">Symptoms</span><span class="v" id="d-sym"><span class="muted">—</span></span></div>
+          <div class="row" id="row-acuity"><span class="f">Acuity</span><span class="v" id="d-acuity"><span class="muted">—</span></span></div>
+          <div class="row" id="row-note"><span class="f">Note / ICD-10</span><span class="v" id="d-note"><span class="muted">—</span></span></div>
+          <div class="row" id="row-out"><span class="f">Outcome</span><span class="v" id="d-out"><span class="muted">—</span></span></div>
+        </div>
+      </div>
+      <p class="say punch r" style="--d:320ms; margin-top:30px; max-width:66ch;"><strong>Donna never diagnoses.</strong> She listens, structures, and escalates — the doctor decides.</p>
+    </section>
+
+    <!-- 7 · Built with .................................................. -->
+    <section class="slide">
+      <p class="eyebrow r" style="--d:0ms">Built with the room</p>
+      <h2 class="sm r" style="--d:60ms">Six partners, one care loop.</h2>
+      <div class="partners">
+        <div class="partner">
+          <div class="topline draw" style="--d:160ms"></div>
+          <p class="pname r" style="--d:200ms">Google DeepMind · Gemini</p>
+          <p class="pline r" style="--d:240ms">Donna's voice and clinical brain.</p>
+        </div>
+        <div class="partner">
+          <div class="topline draw" style="--d:220ms"></div>
+          <p class="pname r" style="--d:260ms">Fastino · Pioneer</p>
+          <p class="pline r" style="--d:300ms">The self-evolving triage model — retrains on doctor corrections.</p>
+        </div>
+        <div class="partner">
+          <div class="topline draw" style="--d:280ms"></div>
+          <p class="pname r" style="--d:320ms">BAND</p>
+          <p class="pline r" style="--d:360ms">The real-time care room: front desk ↔ doctor ↔ agents.</p>
+        </div>
+        <div class="partner">
+          <div class="topline draw" style="--d:340ms"></div>
+          <p class="pname r" style="--d:380ms">Actian · VectorAI DB</p>
+          <p class="pline r" style="--d:420ms">Patient memory on-prem/edge — PHI never leaves the clinic.</p>
+        </div>
+        <div class="partner">
+          <div class="topline draw" style="--d:400ms"></div>
+          <p class="pname r" style="--d:440ms">Guild</p>
+          <p class="pline r" style="--d:480ms">Every AI action on a chart, governed and audited.</p>
+        </div>
+        <div class="partner">
+          <div class="topline draw" style="--d:460ms"></div>
+          <p class="pname r" style="--d:500ms">Replay</p>
+          <p class="pline r" style="--d:540ms">Drop-in QA for both consoles.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 · Close ........................................................ -->
+    <section class="slide">
+      <p class="eyebrow r" style="--d:0ms">Donna</p>
+      <h2 class="r" style="--d:80ms">The story already exists. Donna makes sure it reaches the chart.</h2>
+      <p class="say r" style="--d:300ms; font-size:26px;">Donna answers, triages, and writes the note — then learns from every doctor who corrects her.</p>
+    </section>
+
+  </div>
+</div>
+
+<div id="counter">01 / 08</div>
+<div id="hint">← → to navigate</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const hint = document.getElementById('hint');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0;
+
+  slides.forEach(s => {
+    const r = document.createElement('div');
+    r.className = 'rail';
+    s.appendChild(r);
+  });
+  const rails = Array.from(document.querySelectorAll('.rail'));
+
+  /* ---- hero count-up ---- */
+  function countUp(el) {
+    const target = parseInt(el.dataset.count, 10);
+    if (reduced) { el.textContent = target; return; }
+    const dur = 560, start = performance.now();
+    el.textContent = '0';
+    (function tick(now) {
+      const p = Math.min(1, ((now || performance.now()) - start) / dur);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick);
+    })(start);
+  }
+
+  /* ================= demo: the chart building live ================= */
+  const DEMO_SLIDE = document.getElementById('demo-slide');
+  let demoTimers = [];
+  let countTimers = [];
+
+  const $ = id => document.getElementById(id);
+  const DEMO_ROWS = ['row-patient','row-cc','row-sym','row-acuity','row-note','row-out'];
+  const DEMO_VALS = ['d-patient','d-cc','d-sym','d-acuity','d-note','d-out'];
+
+  function clearDemo() {
+    demoTimers.forEach(clearTimeout);
+    demoTimers = [];
+    $('tx').innerHTML = '';
+    DEMO_VALS.forEach(v => $(v).innerHTML = '<span class="muted">—</span>');
+    DEMO_ROWS.forEach(r => $(r).classList.remove('flash','flash-good','flash-bad'));
+  }
+
+  function say(who, text, donna) {
+    const el = document.createElement('div');
+    el.className = 'tx-line' + (donna ? ' donna' : '');
+    el.innerHTML = '<span class="spk">' + who + '</span><span class="txt">' + text + '</span>';
+    $('tx').appendChild(el);
+    requestAnimationFrame(() => el.classList.add('in'));
+  }
+
+  function set(rowId, valId, html, kind) {
+    $(valId).innerHTML = html;
+    const row = $(rowId);
+    row.classList.remove('flash','flash-good','flash-bad');
+    void row.offsetWidth;
+    row.classList.add(kind === 'good' ? 'flash-good' : kind === 'bad' ? 'flash-bad' : 'flash');
+  }
+
+  /* match → extract symptoms live → acuity flips to RED FLAG → 911 + provider paged. */
+  const SCRIPT = [
+    [   0, () => set('row-patient','d-patient','<span class="work">Matching caller…</span>') ],
+    [ 600, () => say('Donna', '"Thanks for calling Bayview Clinic — what\'s going on today?"', true) ],
+    [1600, () => set('row-patient','d-patient','Margaret Chen · ID 10023 · <span class="muted">2 prior visits</span>', 'good') ],
+    [2500, () => say('Margaret', '"Tightness in my chest — it\'s kind of spreading to my left arm."') ],
+    [3600, () => set('row-cc','d-cc','Chest tightness') ],
+    [4400, () => set('row-sym','d-sym','chest tightness · L-arm radiation · <span class="muted">onset ~40 min</span>') ],
+    [5500, () => set('row-acuity','d-acuity','<span class="bad">ESI 1 · RED FLAG — cardiac</span>', 'bad') ],
+    [6300, () => say('Donna', '"This can be serious — please hang up and call 911 now. I\'m alerting your clinic."', true) ],
+    [8100, () => set('row-note','d-note','<span class="work">SOAP drafting…</span>') ],
+    [8800, () => set('row-note','d-note','SOAP draft ready · <span class="muted">ICD-10 R07.9</span>') ],
+    [9700, () => set('row-out','d-out','<span class="bad">911 advised · provider paged</span> <span class="muted">· encounter saved</span>', 'bad') ],
+  ];
+
+  function runDemo() {
+    clearDemo();
+    if (reduced) {
+      $('d-patient').innerHTML = 'Margaret Chen · ID 10023 · <span class="muted">2 prior visits</span>';
+      $('d-cc').innerHTML = 'Chest tightness';
+      $('d-sym').innerHTML = 'chest tightness · L-arm radiation · <span class="muted">onset ~40 min</span>';
+      $('d-acuity').innerHTML = '<span class="bad">ESI 1 · RED FLAG — cardiac</span>';
+      $('d-note').innerHTML = 'SOAP draft ready · <span class="muted">ICD-10 R07.9</span>';
+      $('d-out').innerHTML = '<span class="bad">911 advised · provider paged</span> <span class="muted">· encounter saved</span>';
+      say('Donna', '"Thanks for calling Bayview Clinic — what\'s going on today?"', true);
+      say('Margaret', '"Tightness in my chest — spreading to my left arm."');
+      say('Donna', '"Please hang up and call 911 now. I\'m alerting your clinic."', true);
+      return;
+    }
+    SCRIPT.forEach(([t, fn]) => demoTimers.push(setTimeout(fn, t + 340)));
+    demoTimers.push(setTimeout(runDemo, 16500));
+  }
+
+  /* ---- navigation ---- */
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+
+    const cur = slides[i];
+    cur.querySelectorAll('.r, .draw, .edge, .who').forEach(el => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+
+    countTimers.forEach(clearTimeout);
+    countTimers = [];
+    cur.querySelectorAll('[data-count]').forEach(el => {
+      const d = parseInt(el.closest('.r')?.style.getPropertyValue('--d') || '0', 10);
+      countTimers.push(setTimeout(() => countUp(el), d));
+    });
+
+    if (cur === DEMO_SLIDE) runDemo(); else clearDemo();
+
+    counter.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    requestAnimationFrame(() => { rails[i].style.width = ((i + 1) / slides.length * 100) + '%'; });
+  }
+
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    document.getElementById('scaler').style.transform = 'scale(' + s + ')';
+  }
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { show(i + 1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(i - 1); e.preventDefault(); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+    if (e.key === 'f') document.documentElement.requestFullscreen?.();
+    hint.style.opacity = '0';
+  });
+
+  fit();
+  show(0);
+  setTimeout(() => { hint.style.opacity = '0'; }, 6000);
+</script>
